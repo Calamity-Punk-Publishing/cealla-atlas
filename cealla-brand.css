@@ -1,0 +1,29 @@
+/* ==========================================================
+   CEALLA — BRAND LAYER (Calamity Punk Publishing)
+   For the unified app, "Gazette" edition. Load AFTER cealla-app.css.
+   Image files live next to this file; URLs are relative, so
+   they resolve wherever this file is served from.
+   ========================================================== */
+
+/* ---------- CPP seal in the masthead ----------
+   The logo art is dark grey, so on the cream paper it prints as is. */
+.cea-title::before {
+  content: ""; display: inline-block; width: 30px; height: 30px;
+  margin-right: 2px; align-self: center; flex: none;
+  background: url("cpp-logo.png") center/contain no-repeat;
+}
+
+/* ---------- index headers: seal above the headline ---------- */
+.cea-ix-head::before {
+  content: ""; display: block; width: 72px; height: 72px; margin: 0 auto 10px;
+  background: url("cpp-logo.png") center/contain no-repeat;
+}
+
+/* ---------- CPP divider under the subtitle ----------
+   The divider art is white; invert it to print in ink. */
+.cea-ix-head::after {
+  content: ""; display: block; height: 34px; margin: 10px auto 0;
+  background: url("cpp-divider-white.png") center/auto 100% no-repeat;
+  filter: invert(1) brightness(.35);
+  opacity: .9;
+}

@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ============================================================
+     CEALLA FORGE — one authoring tool for the whole site.
+       World data  -> cealla-data.js   (environments, adversaries)
+       Cities      -> cealla-cities.js (cities, districts, locales)
+     Built by merging the Data Forge and the City Forge. Each keeps
+     its own logic; ids are prefixed d_ / c_ and styles scoped
+     under .fx-data / .fx-city so the two never collide.
+     Publishing uses one fine-grained GitHub token (Contents
+     read/write on this repo only), sent only to api.github.com.
+     ============================================================ -->
+<title>Cealla Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=IM+Fell+English:ital@0;1&family=Karla:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--slate:#0e0d0b; --slate-2:#171512; --slate-3:#221f1a; --rule:#37332b;
+  --rune:#d0453c; --rune-soft:#e56a5f; --rune-dim:#8f2f29;
+  --amber:#cbbfa8; --ink:#f2ecdf; --ink-dim:#9b968b;
+  --disp:"Oswald","Arial Narrow",Impact,sans-serif;
+  --disp2:"IM Fell English","Caslon Antique",Georgia,serif;
+  --body:"Karla","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; font-family:var(--body); color:var(--ink);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.92 0 0 0 0 0.85 0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    linear-gradient(180deg,#171512,#0e0d0b);
+  background-attachment:fixed;
+  display:flex; flex-direction:column;}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--rune-soft); outline-offset:2px}
+/* ================= Data Forge (scoped) ================= */
+.fx-data .tabs{display:flex; gap:6px; flex-wrap:wrap}
+.fx-data .tab{background:var(--slate-3); color:var(--ink-dim); border:1px solid var(--rule);
+  border-radius:0; padding:7px 14px; cursor:pointer;
+  font-family:var(--disp); font-size:11px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; transition:all .15s ease;}
+.fx-data .tab:hover{color:var(--ink); border-color:var(--ink-dim)}
+.fx-data .tab.is-on{background:var(--rune); color:var(--ink); border-color:#000; box-shadow:2px 2px 0 #000}
+.fx-data .tab em{font-style:normal; opacity:.75; margin-left:5px}
+.fx-data #d_saveNote{font-family:var(--disp); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--ink-dim); white-space:nowrap;}
+.fx-data .btn{background:var(--rune); color:var(--ink); border:1px solid #000; border-radius:0;
+  padding:9px 16px; cursor:pointer; box-shadow:3px 3px 0 #000;
+  font-family:var(--disp); font-size:11px; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase;
+  transition:background .15s ease, transform .15s ease, box-shadow .15s ease;}
+.fx-data .btn:hover{background:var(--rune-soft); transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000}
+.fx-data .btn.ghost{background:none; color:var(--ink-dim); border:1px dashed var(--ink-dim); box-shadow:none;}
+.fx-data .btn.ghost:hover{background:none; color:var(--ink); border-color:var(--rune); transform:none}
+.fx-data .btn.danger{background:none; color:var(--rune-soft); border:1px solid var(--rune-dim); box-shadow:none}
+.fx-data .btn.danger:hover{background:var(--rune-dim); color:var(--ink); transform:none}
+.fx-data .btn.sm{padding:6px 11px; font-size:10px; letter-spacing:.16em; box-shadow:2px 2px 0 #000}
+.fx-data .btn.sm.ghost,.fx-data .btn.sm.danger{box-shadow:none}
+.fx-data main{flex:1; min-height:0; display:flex}
+.fx-data .pane{display:none; flex:1; min-height:0; width:100%}
+.fx-data .pane.is-on{display:flex}
+.fx-data .pane.solo{display:none; flex-direction:column; overflow:auto; padding:26px 22px 60px}
+.fx-data .pane.solo.is-on{display:flex}
+.fx-data .wrap{width:100%; max-width:900px; margin:0 auto}
+.fx-data .list-pane{width:302px; flex:none; border-right:1px solid var(--rule);
+  background:rgba(23,21,18,.6); display:flex; flex-direction:column; min-height:0;}
+.fx-data .list-head{padding:14px 14px 12px; border-bottom:1px solid var(--rule)}
+.fx-data .list-actions{display:flex; gap:6px; margin-top:10px}
+.fx-data .list-scroll{overflow-y:auto; flex:1; min-height:0; padding:8px 8px 30px}
+.fx-data .hit{display:block; width:100%; text-align:left; cursor:pointer;
+  background:none; border:0; border-left:3px solid transparent; border-radius:0;
+  padding:9px 10px; color:var(--ink); font-family:var(--body); font-size:14px;
+  transition:background .14s ease;}
+.fx-data .hit:hover{background:var(--slate-3); border-left-color:var(--ink-dim)}
+.fx-data .hit.is-on{background:var(--slate-3); border-left-color:var(--rune)}
+.fx-data .hit b{font-family:var(--disp2); font-weight:400; font-size:15.5px; letter-spacing:.02em}
+.fx-data .hit u{display:block; text-decoration:none; margin-top:4px;
+  font-family:var(--disp); font-size:9px; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim);}
+.fx-data .hit u i{font-style:normal; color:var(--rune-soft)}
+.fx-data .empty{padding:30px 14px; color:var(--ink-dim); font-size:13px;
+  font-style:italic; line-height:1.6;}
+.fx-data .edit-pane{flex:1; min-width:0; overflow-y:auto; padding:22px 26px 70px}
+.fx-data .edit-inner{max-width:760px}
+.fx-data .group{margin-top:26px}
+.fx-data .group:first-child{margin-top:0}
+.fx-data .eyebrow{font-family:var(--disp); font-size:10px; font-weight:600;
+  letter-spacing:.3em; text-transform:uppercase; color:var(--ink-dim);
+  margin:0 0 12px; padding-bottom:7px; border-bottom:1px solid var(--rule);}
+.fx-data .row{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px}
+.fx-data .f{display:flex; flex-direction:column; gap:5px; flex:1 1 190px; min-width:0}
+.fx-data .f.wide{flex-basis:100%}
+.fx-data .f.sm{flex:0 1 120px}
+.fx-data label{font-family:var(--disp); font-size:9.5px; font-weight:500;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim);}
+.fx-data input,.fx-data textarea,.fx-data select{font-family:var(--body); font-size:14px; color:var(--ink);
+  background:#0b0a09; border:1px solid var(--rule); border-radius:0;
+  padding:9px 11px; width:100%; outline:none;}
+.fx-data select{font-family:var(--disp); letter-spacing:.06em}
+.fx-data textarea{resize:vertical; min-height:70px; line-height:1.55}
+.fx-data input:focus,.fx-data textarea:focus,.fx-data select:focus{border-color:var(--rune); box-shadow:3px 3px 0 rgba(208,69,60,.35)}
+.fx-data input::placeholder,.fx-data textarea::placeholder{color:#5f5b53}
+.fx-data .hint{font-size:11.5px; color:var(--ink-dim); line-height:1.5; margin:2px 0 0}
+.fx-data .hint code{font-family:var(--mono); font-size:11px; color:var(--amber)}
+.fx-data .feat{border:1px solid var(--rule); border-left:3px solid var(--rune-dim);
+  background:#14120f; padding:12px 13px; margin-bottom:10px;}
+.fx-data .feat-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.fx-data .feat-head span{font-family:var(--disp); font-size:9.5px; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--rune-soft); flex:1;}
+.fx-data .chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px}
+.fx-data .chip{background:var(--slate-3); color:var(--ink-dim); border:1px solid var(--rule);
+  border-radius:0; padding:4px 9px; cursor:pointer;
+  font-family:var(--disp); font-size:10px; letter-spacing:.12em; text-transform:uppercase;}
+.fx-data .chip:hover{color:var(--ink); border-color:var(--rune)}
+.fx-data .chip.is-on{background:var(--rune); color:var(--ink); border-color:#000}
+.fx-data .out{font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#e8e2d3;
+  background:#0b0a09; border:1px solid var(--rule); border-left:3px solid var(--rune);
+  padding:16px; white-space:pre; overflow:auto; max-height:52vh; margin-top:14px;}
+.fx-data .issue{display:flex; gap:11px; align-items:flex-start; padding:9px 12px;
+  border:1px solid var(--rule); border-left:3px solid var(--rune); margin-bottom:7px;
+  font-size:13px; background:#14120f;}
+.fx-data .issue.warn{border-left-color:var(--amber)}
+.fx-data .issue b{font-family:var(--disp); font-size:9.5px; font-weight:600; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--rune-soft); flex:none; padding-top:2px; width:62px;}
+.fx-data .issue.warn b{color:var(--amber)}
+.fx-data .issue .who{color:var(--ink); font-weight:500}
+.fx-data .issue .who{color:var(--ink); font-weight:500}
+.fx-data .ok{padding:14px; border:1px dashed var(--ink-dim); color:var(--ink-dim);
+  font-family:var(--disp); font-size:11px; letter-spacing:.2em; text-transform:uppercase;}
+.fx-data .modal{position:fixed; inset:0; z-index:90; display:none;
+  background:rgba(8,7,6,.88); padding:22px;}
+.fx-data .modal.is-on{display:flex; align-items:center; justify-content:center}
+.fx-data .modal-box{background:var(--slate-2); border:1px solid var(--rule);
+  box-shadow:8px 8px 0 rgba(0,0,0,.6);
+  width:min(1100px,100%); max-height:100%; display:flex; flex-direction:column;}
+.fx-data .modal-head{display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:13px 16px; border-bottom:1px solid var(--rule);}
+.fx-data .modal-head h2{margin:0; font-family:var(--disp2); font-weight:400; font-size:19px;
+  letter-spacing:.05em; text-transform:uppercase;
+  text-shadow:1.5px 1.5px 0 rgba(208,69,60,.5);}
+.fx-data .modal-body{flex:1; min-height:0; display:flex; flex-direction:column; padding:14px 16px}
+.fx-data #d_pickCanvas{width:100%; flex:1; min-height:340px; background:#0b0a09;
+  border:1px solid var(--rule); cursor:crosshair; display:block;}
+.fx-data .readout{display:flex; gap:20px; flex-wrap:wrap; align-items:center; margin-top:12px;
+  font-family:var(--disp); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-dim);}
+.fx-data .readout em{font-style:normal; color:var(--rune-soft); font-size:13px}
+.fx-data .modes{display:flex; gap:0}
+.fx-data .mode{background:var(--slate-3); color:var(--ink-dim); border:1px solid var(--rule);
+  padding:7px 13px; cursor:pointer; border-radius:0;
+  font-family:var(--disp); font-size:10px; letter-spacing:.16em; text-transform:uppercase;}
+.fx-data .mode+.mode{border-left:0}
+.fx-data .mode.is-on{background:var(--rune); color:var(--ink); border-color:#000}
+@media (max-width:820px){
+.fx-data main{flex-direction:column}
+.fx-data .pane.is-on{flex-direction:column}
+.fx-data .list-pane{width:100%; border-right:0; border-bottom:1px solid var(--rule); max-height:38vh}
+.fx-data .edit-pane{padding:18px 16px 60px}
+}
+@media (prefers-reduced-motion:reduce){
+.fx-data .btn:hover{transform:none}
+}
+/* ================= City Forge (scoped) ================= */
+.fx-city .tabs{display:flex; gap:8px; padding:12px 18px 0; flex-wrap:wrap}
+.fx-city .tab{padding:9px 16px; cursor:pointer; border-radius:0;
+  background:none; border:1px solid var(--rule); color:var(--ink-dim);
+  font-family:var(--disp); font-size:11px; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase;
+  transition:all .15s ease;}
+.fx-city .tab:hover{border-color:var(--rune-dim); color:var(--ink)}
+.fx-city .tab.is-on{background:var(--rune); color:var(--ink); border-color:#000;
+  box-shadow:3px 3px 0 #000;}
+.fx-city .tab em{font-style:normal; margin-left:7px; color:rgba(0,0,0,.55); font-weight:600}
+.fx-city .tab:not(.is-on) em{color:var(--rune-soft)}
+.fx-city .pane{display:none; flex:1; min-height:0; padding:16px 18px 26px}
+.fx-city .pane.is-on{display:flex; gap:16px}
+.fx-city .pane.solo.is-on{display:block; max-width:880px}
+.fx-city .list-col{width:250px; flex:none; display:flex; flex-direction:column; gap:10px}
+.fx-city .edit-col{flex:1; min-width:0; overflow:auto}
+.fx-city .list-box{flex:1; min-height:0; overflow:auto;
+  background:var(--slate-2); border:1px solid var(--rule);}
+.fx-city .hit{display:block; width:100%; text-align:left; cursor:pointer;
+  padding:11px 13px; background:none; border:none; border-radius:0;
+  border-bottom:1px solid var(--slate-3);
+  color:var(--ink); font-family:var(--body); font-size:13.5px;}
+.fx-city .hit:hover{background:var(--slate-3)}
+.fx-city .hit.is-on{background:var(--slate-3); box-shadow:inset 3px 0 0 var(--rune)}
+.fx-city .hit u{display:block; margin-top:2px; text-decoration:none;
+  font-family:var(--disp); font-size:9px; font-weight:500;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--ink-dim);}
+.fx-city .empty{padding:14px; font-size:12.5px; color:var(--ink-dim)}
+.fx-city .btn{padding:9px 16px; cursor:pointer; border-radius:0;
+  background:var(--rune); color:var(--ink); border:1px solid #000;
+  font-family:var(--disp); font-size:10.5px; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase;
+  box-shadow:3px 3px 0 #000;
+  transition:transform .14s ease, box-shadow .14s ease, background .14s ease;}
+.fx-city .btn:hover{background:var(--rune-soft); transform:translate(-1px,-1px); box-shadow:4px 4px 0 #000}
+.fx-city .btn.ghost{background:none; color:var(--rune-soft); border:1px solid var(--rune-dim); box-shadow:none}
+.fx-city .btn.ghost:hover{background:var(--rune); color:var(--ink); border-color:#000; box-shadow:2px 2px 0 #000}
+.fx-city .btn.sm{padding:6px 11px; font-size:9.5px}
+.fx-city .btn.danger{background:none; color:var(--ink-dim); border:1px dashed var(--ink-dim); box-shadow:none}
+.fx-city .btn.danger:hover{color:var(--rune-soft); border-color:var(--rune-dim); background:none; transform:none}
+.fx-city .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px}
+.fx-city .group{background:var(--slate-2); border:1px solid var(--rule);
+  padding:16px 16px 18px; margin-bottom:14px;}
+.fx-city .eyebrow{margin:0 0 12px; font-family:var(--disp); font-size:9.5px; font-weight:600;
+  letter-spacing:.3em; text-transform:uppercase; color:var(--amber);
+  padding-bottom:6px; border-bottom:1px solid var(--rule);}
+.fx-city .grid{display:flex; flex-wrap:wrap; gap:12px}
+.fx-city .f{display:flex; flex-direction:column; gap:5px; flex:1 1 200px; min-width:0}
+.fx-city .f.sm{flex:0 1 110px}
+.fx-city .f.wide{flex:1 1 100%}
+.fx-city .f label{font-family:var(--disp); font-size:9px; font-weight:600;
+  letter-spacing:.24em; text-transform:uppercase; color:var(--ink-dim);}
+.fx-city .f input,.fx-city .f select,.fx-city .f textarea{width:100%; padding:9px 11px; border-radius:0;
+  background:var(--slate); color:var(--ink);
+  border:1px solid var(--rule); font-family:var(--body); font-size:13.5px;}
+.fx-city .f textarea{min-height:64px; resize:vertical; line-height:1.5}
+.fx-city .f input:focus,.fx-city .f select:focus,.fx-city .f textarea:focus{border-color:var(--rune-dim); outline:none}
+.fx-city .hint{margin:4px 0 0; font-size:11.5px; color:var(--ink-dim); line-height:1.5}
+.fx-city .hint b,.fx-city .hint code{color:var(--ink)}
+.fx-city code{font-family:var(--mono); font-size:.92em}
+.fx-city .dist-row{display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;
+  padding:10px 0; border-bottom:1px dashed var(--rule);}
+.fx-city .dist-row .f{flex:1 1 150px}
+.fx-city .dist-row .f.linkf{flex:2 1 220px}
+.fx-city .x-btn{flex:none; width:32px; height:34px; cursor:pointer; border-radius:0;
+  background:none; border:1px dashed var(--ink-dim); color:var(--ink-dim);
+  font-size:15px; line-height:1;}
+.fx-city .x-btn:hover{color:var(--rune-soft); border-color:var(--rune-dim)}
+.fx-city .loc-strip{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
+.fx-city .chip{padding:6px 11px; cursor:pointer; border-radius:0;
+  background:var(--slate-3); border:1px solid var(--rule); color:var(--ink);
+  font-family:var(--disp); font-size:10px; font-weight:500;
+  letter-spacing:.14em; text-transform:uppercase;}
+.fx-city .chip:hover{border-color:var(--rune-dim)}
+.fx-city .chip.is-on{background:var(--rune); border-color:#000; box-shadow:2px 2px 0 #000}
+.fx-city .chip.no-xy{border-style:dashed; color:var(--ink-dim)}
+.fx-city .chip.is-on.no-xy{color:var(--ink)}
+.fx-city .pick-wrap{position:relative; background:var(--slate); border:1px solid var(--rule)}
+.fx-city #c_pickCanvas{display:block; width:100%; height:520px; cursor:crosshair; touch-action:none}
+.fx-city .pick-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  padding:9px 10px; background:var(--slate-3); border-bottom:1px solid var(--rule);}
+.fx-city .pick-bar .mode{padding:6px 12px; cursor:pointer; border-radius:0;
+  background:none; border:1px solid var(--rule); color:var(--ink-dim);
+  font-family:var(--disp); font-size:9.5px; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase;}
+.fx-city .pick-bar .mode.is-on{background:var(--rune); color:var(--ink); border-color:#000; box-shadow:2px 2px 0 #000}
+.fx-city .pick-note{margin-left:auto; font-family:var(--disp); font-size:9px; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim);}
+.fx-city .pick-msg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:30px; color:var(--ink-dim); font-size:13px; pointer-events:none;}
+.fx-city .issues{margin-bottom:14px}
+.fx-city .issue{display:flex; gap:12px; align-items:baseline;
+  padding:9px 12px; margin-bottom:6px;
+  background:var(--slate-2); border-left:3px solid var(--rune);
+  font-size:12.5px; line-height:1.5;}
+.fx-city .issue.warn{border-left-color:var(--amber)}
+.fx-city .issue b{flex:none; font-family:var(--disp); font-size:9px; font-weight:600;
+  letter-spacing:.22em; text-transform:uppercase; color:var(--rune-soft);}
+.fx-city .issue.warn b{color:var(--amber)}
+.fx-city .issue .who{color:var(--ink)}
+.fx-city .ok{padding:9px 12px; margin-bottom:14px;
+  background:var(--slate-2); border-left:3px solid #4c7a4c;
+  font-size:12.5px; color:var(--ink-dim);}
+.fx-city pre.code{background:var(--slate); border:1px solid var(--rule);
+  padding:14px; overflow:auto; max-height:420px;
+  font-family:var(--mono); font-size:11.5px; line-height:1.55; color:#c7c1b4;
+  white-space:pre;}
+.fx-city .log{background:var(--slate); border:1px solid var(--rule);
+  padding:12px 14px; min-height:90px; max-height:220px; overflow:auto;
+  font-family:var(--mono); font-size:11.5px; line-height:1.7; color:var(--ink-dim);}
+.fx-city .log b{color:var(--ink)}
+
+/* ================= shell ================= */
+body{overflow:hidden}
+.forge-head{
+  display:flex; align-items:center; gap:22px; flex-wrap:wrap;
+  padding:12px 18px; background:var(--slate-2);
+  border-bottom:3px double var(--rule); position:relative; z-index:40;
+}
+.brand{display:flex; align-items:baseline; gap:11px}
+.brand b{
+  font-family:var(--disp2); font-size:23px; font-weight:400;
+  letter-spacing:.08em; text-transform:uppercase;
+  text-shadow:2px 2px 0 rgba(208,69,60,.5);
+}
+.brand span{
+  font-family:var(--disp); font-size:9.5px; font-weight:500;
+  letter-spacing:.34em; text-transform:uppercase; color:var(--ink-dim);
+}
+.top-tabs{display:flex; gap:0}
+.top-tab{
+  background:none; color:var(--ink-dim); border:1px solid var(--rule); border-radius:0;
+  padding:9px 18px; cursor:pointer; margin:0;
+  font-family:var(--disp); font-size:12px; font-weight:600;
+  letter-spacing:.2em; text-transform:uppercase; transition:all .15s ease;
+}
+.top-tab + .top-tab{border-left:0}
+.top-tab:hover{color:var(--ink); background:var(--slate-3)}
+.top-tab.is-on{background:var(--rune); color:var(--ink); border-color:#000; box-shadow:3px 3px 0 #000}
+.top-tab em{font-style:normal; opacity:.75; margin-left:6px}
+.shell-note{
+  margin-left:auto; font-family:var(--disp); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--ink-dim);
+}
+.shell-note code{font-family:var(--mono); letter-spacing:0; text-transform:none; color:var(--amber)}
+
+.forge{display:none; flex:1; min-height:0; flex-direction:column}
+.forge.is-on{display:flex}
+.sub-head{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:10px 18px; background:rgba(23,21,18,.7); border-bottom:1px solid var(--rule);
+}
+.sub-head .head-right{margin-left:auto; display:flex; align-items:center; gap:14px}
+.fx-data .sub-head #d_saveNote, .fx-city .sub-head .save-note{
+  margin-left:auto; font-family:var(--disp); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--ink-dim); white-space:nowrap;
+}
+.fx-data .sub-head .head-right #d_saveNote{margin-left:0}
+.fx-city .sub-head .tabs{padding:0}
+#forge-city > .pane{overflow:auto}
+#forge-city > .pane.solo.is-on{display:block}
+
+#forge-pub{overflow:auto}
+.pub-wrap{width:100%; max-width:1180px; margin:0 auto; padding:24px 22px 60px}
+.pub-intro{font-size:13px; color:var(--ink-dim); line-height:1.6; margin:0 0 18px; max-width:820px}
+.pub-intro code{font-family:var(--mono); font-size:12px; color:var(--amber)}
+.pub-cols{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:26px; align-items:start}
+.pub-col h3{
+  margin:0 0 12px; font-family:var(--disp2); font-weight:400; font-size:21px;
+  letter-spacing:.06em; text-transform:uppercase; text-shadow:1.5px 1.5px 0 rgba(208,69,60,.45);
+}
+.pub-col h3 code{font-family:var(--mono); font-size:12px; letter-spacing:0; text-transform:none; color:var(--amber); text-shadow:none; margin-left:8px}
+.fx-city.pub-col .group{margin-bottom:14px}
+@media (max-width:980px){ .pub-cols{grid-template-columns:1fr} }
+@media (max-width:820px){
+  body{overflow:auto}
+  .forge{min-height:calc(100vh - 120px)}
+}
+
+</style>
+</head>
+<body>
+
+<header class="forge-head">
+  <div class="brand"><b>Cealla</b><span>Forge</span></div>
+  <nav class="top-tabs" id="topTabs">
+    <button class="top-tab" data-top="data">World data</button>
+    <button class="top-tab" data-top="city">Cities <em id="topCities">0</em></button>
+    <button class="top-tab" data-top="pub">Publish</button>
+  </nav>
+  <span class="shell-note">Writes <code>cealla-data.js</code> &middot; <code>cealla-cities.js</code></span>
+</header>
+
+<!-- ======================= WORLD DATA (Data Forge) ======================= -->
+<div class="forge fx-data" id="forge-data">
+  <div class="sub-head">
+    <nav class="tabs" id="d_tabs">
+    <button class="tab is-on" data-tab="env">Environments <em id="d_cEnv">0</em></button>
+    <button class="tab" data-tab="adv">Adversaries <em id="d_cAdv">0</em></button>
+    <button class="tab" data-tab="set">Settings</button>
+    <button class="tab" data-tab="out">Export</button>
+  </nav>
+    <div class="head-right">
+      <span id="d_saveNote"></span>
+      <button class="btn" id="d_btnDownload">Download cealla-data.js</button>
+    </div>
+  </div>
+  <main>
+  <!-- ENVIRONMENTS -->
+  <section class="pane is-on" id="d_pane-env">
+    <aside class="list-pane">
+      <div class="list-head">
+        <input type="search" id="d_envSearch" placeholder="Find an environment" aria-label="Find an environment">
+        <div class="list-actions">
+          <button class="btn sm" data-new="env">Add environment</button>
+          <button class="btn sm ghost" data-dup="env">Duplicate</button>
+        </div>
+      </div>
+      <div class="list-scroll" id="d_envList"></div>
+    </aside>
+    <div class="edit-pane"><div class="edit-inner" id="d_envForm"></div></div>
+  </section>
+
+  <!-- ADVERSARIES -->
+  <section class="pane" id="d_pane-adv">
+    <aside class="list-pane">
+      <div class="list-head">
+        <input type="search" id="d_advSearch" placeholder="Find an adversary" aria-label="Find an adversary">
+        <div class="list-actions">
+          <button class="btn sm" data-new="adv">Add adversary</button>
+          <button class="btn sm ghost" data-dup="adv">Duplicate</button>
+        </div>
+      </div>
+      <div class="list-scroll" id="d_advList"></div>
+    </aside>
+    <div class="edit-pane"><div class="edit-inner" id="d_advForm"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="pane solo" id="d_pane-set">
+    <div class="wrap">
+      <div class="group">
+        <p class="eyebrow">Shared file settings</p>
+        <p class="hint" style="margin-bottom:14px">These two are written into <code>cealla-data.js</code> and override the <code>CONFIG</code> block inside each widget.</p>
+        <div class="row">
+          <div class="f"><label for="d_setLinkBase">Environments page</label>
+            <input id="d_setLinkBase" placeholder="/environments">
+            <p class="hint">Path of the Squarespace page holding the environment index. The map's "Read the full entry" links go there, anchored to the entry &mdash; e.g. <code>/environments#jhess</code>.</p></div>
+          <div class="f"><label for="d_setMapPage">Map page</label>
+            <input id="d_setMapPage" placeholder="/testhex">
+            <p class="hint">Path of the page holding the hex map. "View on map" links go there, anchored to the entry's hex. Leave blank to hide those links.</p></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="eyebrow">Map geometry — this tool only</p>
+        <p class="hint" style="margin-bottom:14px">Match these to the <code>CONFIG</code> block in your hex map file so the placement picker lands on the right squares. They are <b>not</b> written into the data file.</p>
+        <div class="row">
+          <div class="f sm"><label for="d_setCols">Columns</label><input id="d_setCols" type="number"></div>
+          <div class="f sm"><label for="d_setRows">Rows</label><input id="d_setRows" type="number"></div>
+          <div class="f sm"><label for="d_setHexSize">Hex size</label><input id="d_setHexSize" type="number"></div>
+          <div class="f sm"><label for="d_setImgW">Image width</label><input id="d_setImgW" type="number"></div>
+          <div class="f sm"><label for="d_setImgH">Image height</label><input id="d_setImgH" type="number"></div>
+        </div>
+        <div class="row">
+          <div class="f wide"><label for="d_setBaseImage">Map image URL</label>
+            <input id="d_setBaseImage">
+            <p class="hint">The same URL as <code>CONFIG.baseImage</code>. If it fails to load, the picker still works — you just place hexes on an empty grid.</p></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <p class="eyebrow">Load an existing file</p>
+        <p class="hint" style="margin-bottom:14px">Paste the contents of a <code>cealla-data.js</code> file, or pick the file, to carry on editing it. This replaces everything currently loaded.</p>
+        <div class="row">
+          <div class="f wide">
+            <textarea id="d_importText" placeholder="window.CEALLA_DATA = { ... };" style="min-height:150px; font-family:var(--mono); font-size:12px"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="d_btnImport">Load from text</button>
+          <button class="btn ghost" id="d_btnImportFile">Choose a file</button>
+          <input type="file" id="d_fileInput" accept=".js,.json,.txt" hidden>
+        </div>
+        <p class="hint" id="d_importNote"></p>
+      </div>
+
+      <div class="group">
+        <p class="eyebrow">Danger</p>
+        <button class="btn danger" id="d_btnClear">Clear everything</button>
+        <p class="hint">Wipes all entries in this tool. Your published file is untouched until you upload a new one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section class="pane solo" id="d_pane-out">
+    <div class="wrap">
+      <div class="group">
+        <p class="eyebrow">Checks</p>
+        <div id="d_issues"></div>
+      </div>
+      <div class="group">
+        <p class="eyebrow">cealla-data.js</p>
+        <div class="row">
+          <button class="btn" id="d_btnCopy">Copy to clipboard</button>
+          <button class="btn ghost" id="d_btnDownload2">Download the file</button>
+        </div>
+        <pre class="out" id="d_outCode"></pre>
+        <p class="hint" style="margin-top:12px">This is the manual route: save the file and commit it yourself. The Publish tab does the same thing in one click. Either way, the widget script tags need pointing at your GitHub Pages site once &mdash; the Publish tab prints the exact lines.</p>
+      </div>
+    </div>
+  </section>
+</main>
+  <!-- HEX PICKER -->
+<div class="modal" id="d_pickModal" role="dialog" aria-modal="true" aria-labelledby="d_pickTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="d_pickTitle">Place on the map</h2>
+      <div class="modes">
+        <button class="mode is-on" data-mode="hex">Pick the hex</button>
+        <button class="mode" data-mode="pin">Pin the beacon</button>
+      </div>
+      <button class="btn sm ghost" id="d_pickReset">Reset view</button>
+      <button class="btn sm" id="d_pickDone" style="margin-left:auto">Done</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="d_pickCanvas"></canvas>
+      <div class="readout">
+        <span id="d_pickMode">Click a hex to set its col and row.</span>
+        <span>Hex <em id="d_pickColRow">—</em></span>
+        <span>Beacon <em id="d_pickPx">—</em></span>
+        <span style="margin-left:auto">Scroll to zoom · drag to pan</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+<!-- ======================= CITIES (City Forge) ======================= -->
+<div class="forge fx-city" id="forge-city">
+  <div class="sub-head">
+    <nav class="tabs" id="c_tabs">
+  <button class="tab is-on" data-tab="city">Cities <em id="c_cCity">0</em></button>
+  <button class="tab" data-tab="out">Export</button>
+</nav>
+    <span class="save-note" id="c_saveNote"></span>
+  </div>
+  <!-- ================= CITIES ================= -->
+<section class="pane is-on" id="c_pane-city">
+  <div class="list-col">
+    <button class="btn" id="c_btnAddCity">Add a city</button>
+    <div class="list-box" id="c_cityList"></div>
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost sm" id="c_btnDupCity">Duplicate</button>
+      <button class="btn danger sm" id="c_btnDelCity">Delete</button>
+    </div>
+  </div>
+  <div class="edit-col" id="c_cityEdit"></div>
+</section>
+
+<!-- ================= EXPORT ================= -->
+<section class="pane solo" id="c_pane-out">
+  <div class="issues" id="c_issues"></div>
+
+  <div class="group">
+    <p class="eyebrow">Generated cealla-cities.js</p>
+    <pre class="code" id="c_outCode"></pre>
+    <div class="row">
+      <button class="btn" id="c_btnCopy">Copy</button>
+      <button class="btn ghost" id="c_btnDownload">Download</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <p class="eyebrow">Import</p>
+    <div class="grid">
+      <div class="f wide"><label for="c_importText">Paste a cealla-cities.js (or anything assigning CEALLA_DATA.cities)</label>
+        <textarea id="c_importText" placeholder="window.CEALLA_DATA.cities = [ ... ];" style="min-height:120px; font-family:var(--mono); font-size:12px"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="c_btnImport">Load from text</button>
+      <button class="btn ghost" id="c_btnImportFile">Choose a file</button>
+      <input type="file" id="c_fileInput" accept=".js,.json,.txt" hidden>
+    </div>
+    <p class="hint" id="c_importNote"></p>
+  </div>
+
+  <div class="group">
+    <p class="eyebrow">Danger</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn danger" id="c_btnClear">Clear every city in this tool</button>
+    </div>
+  </div>
+</section>
+
+
+</div>
+
+<!-- ======================= PUBLISH (shared) ======================= -->
+<div class="forge" id="forge-pub">
+  <div class="pub-wrap">
+    <p class="pub-intro">One connection publishes both files. Each file has its own Load and Publish buttons and its own safety checks: load the live file before you edit on a new browser or machine, because publishing replaces the whole file.</p>
+    <div class="fx-data">
+      <div class="group">
+        <p class="eyebrow">Repository</p>
+        <p class="hint" style="margin-bottom:14px">Where both files get committed. The branch needs GitHub Pages turned on, serving from the branch root.</p>
+        <div class="row">
+          <div class="f"><label for="d_ghOwner">Owner</label>
+            <input id="d_ghOwner" placeholder="your-github-handle" autocomplete="off"></div>
+          <div class="f"><label for="d_ghRepo">Repository</label>
+            <input id="d_ghRepo" placeholder="cealla" autocomplete="off"></div>
+          <div class="f sm"><label for="d_ghBranch">Branch</label>
+            <input id="d_ghBranch" placeholder="main" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="group">
+        <p class="eyebrow">Access token</p>
+        <p class="hint" style="margin-bottom:14px">Use a <b>fine-grained</b> personal access token limited to this one repository, with Repository permissions &rarr; Contents set to read and write. Nothing else. The token is sent only to <code>api.github.com</code>.</p>
+        <div class="row">
+          <div class="f wide"><label for="d_ghToken">Token</label>
+            <input id="d_ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="row" id="d_ghRememberRow" hidden>
+          <label class="hint" style="display:flex; align-items:center; gap:9px; cursor:pointer; letter-spacing:0; text-transform:none; font-size:12.5px">
+            <input type="checkbox" id="d_ghRemember" style="width:15px; height:15px; accent-color:var(--rune)">
+            Remember the token on this device
+          </label>
+        </div>
+        <p class="hint" id="d_ghTokenNote"></p>
+      </div>
+    </div>
+    <div class="pub-cols">
+      <div class="fx-data pub-col">
+        <h3>World data <code>cealla-data.js</code></h3>
+        <div class="group">
+          <p class="eyebrow">File</p>
+          <div class="row">
+          <div class="f"><label for="d_ghPath">File path</label>
+            <input id="d_ghPath" placeholder="cealla-data.js" autocomplete="off"></div>
+          <div class="f"><label for="d_ghMsg">Commit message</label>
+            <input id="d_ghMsg" placeholder="Update Cealla data" autocomplete="off"></div>
+        </div>
+        </div>
+        <div class="group">
+        <p class="eyebrow">Publish</p>
+        <p class="hint" style="margin-bottom:14px">Publishing replaces the whole file rather than merging into it. If you are on a different browser or machine than last time, load the live file before you edit.</p>
+        <div class="row">
+          <button class="btn ghost" id="d_btnTest">Test the connection</button>
+          <button class="btn ghost" id="d_btnPull">Load the live file</button>
+          <button class="btn" id="d_btnPublish">Publish to GitHub</button>
+        </div>
+        <pre class="out" id="d_pubLog" style="max-height:230px; white-space:pre-wrap">Nothing sent yet.</pre>
+      </div>
+        <pre id="d_pagesUrls" hidden></pre>
+      </div>
+      <div class="fx-city pub-col">
+        <h3>Cities <code>cealla-cities.js</code></h3>
+        <div class="group">
+          <p class="eyebrow">File</p>
+          <div class="grid"><div class="f"><label for="c_ghPath">File path</label><input id="c_ghPath" value="cealla-cities.js" autocomplete="off" spellcheck="false"></div></div>
+          <div hidden><div class="f"><label for="c_ghOwner">Owner</label><input id="c_ghOwner" autocomplete="off" spellcheck="false"></div><div class="f"><label for="c_ghRepo">Repository</label><input id="c_ghRepo" autocomplete="off" spellcheck="false"></div><div class="f sm"><label for="c_ghBranch">Branch</label><input id="c_ghBranch" value="main" autocomplete="off" spellcheck="false"></div><input id="c_ghToken" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></div>
+          <p class="hint">Uses the repository and token above.</p>
+        </div>
+        <div class="group">
+    <p class="eyebrow">Load &amp; publish</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost" id="c_btnLoad">Load the live file</button>
+      <button class="btn" id="c_btnPublish">Publish</button>
+    </div>
+    <p class="hint" style="margin:12px 0 6px">Always load before editing. The stale-draft guard compares against the version you loaded and warns before overwriting anything newer.</p>
+    <div class="log" id="c_pubLog"></div>
+  </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var ROOT = document.getElementById("forge-data");
+
+/* ============================================================
+   Defaults — mirror the widget CONFIG blocks
+   ============================================================ */
+var DEFAULTS = {
+  config: { linkBase: "/environments", mapPage: "/testhex" },
+  map: {
+    baseImage: "https://static1.squarespace.com/static/673f340165a71b0fc817fb27/t/6a74aa281adc2239c6292295/1786030633171/Cealla+Map+HEX+%281%29.png",
+    cols: 44, rows: 36, hexSize: 21, imgW: 4961, imgH: 3508
+  }
+};
+
+var KINDS = [
+  ["", "— none —"], ["city","City"], ["town","Town"], ["settlement","Township"],
+  ["fangyskyll","Fangyskyll"], ["litri","Litri Station"], ["ruin","Ruin"],
+  ["wild","Wilderness"], ["sea","Open water"]
+];
+var ENV_TYPES = ["", "Event", "Exploration", "Social", "Traversal"];
+var ADV_TYPES = ["", "Bruiser", "Horde", "Leader", "Minion", "Ranged",
+                 "Skulk", "Social", "Solo", "Standard", "Support"];
+var TIERS = ["", "1", "2", "3", "4"];
+
+/* ============================================================
+   State
+   ============================================================ */
+var S = {
+  config: Object.assign({}, DEFAULTS.config),
+  map: Object.assign({}, DEFAULTS.map),
+  entries: [],
+  adversaries: [],
+  sel: { env: null, adv: null },
+  q: { env: "", adv: "" },
+  tab: "env"
+};
+var uid = 1;
+var gh;   /* defined in the publishing block below */
+function stamp(o){ if(!o._uid) o._uid = uid++; else if(o._uid >= uid) uid = o._uid + 1; return o; }
+function byUid(arr, u){ for(var i=0;i<arr.length;i++) if(arr[i]._uid===u) return arr[i]; return null; }
+function $(id){ return document.getElementById("d_" + id); }
+
+/* ============================================================
+   Storage — present in the Claude artifact viewer, absent when
+   you open this file from disk. Either way the exported .js is
+   the real save; this only survives a refresh.
+   ============================================================ */
+var LS = (function(){ try{ var k="__cf"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }catch(e){ return false; } })();
+var store = {
+  /* Claude artifact viewer: window.storage. Hosted copy: localStorage. */
+  ok: !!((typeof window.storage !== "undefined" && window.storage) || LS),
+  get: function(k){
+    if(typeof window.storage !== "undefined" && window.storage)
+      return window.storage.get(k, false).then(function(r){ return r ? r.value : null; })
+        .catch(function(){ return null; });
+    try{ return Promise.resolve(LS ? localStorage.getItem(k) : null); }catch(e){ return Promise.resolve(null); }
+  },
+  set: function(k,v){
+    if(typeof window.storage !== "undefined" && window.storage)
+      return window.storage.set(k, v, false).catch(function(){});
+    try{ if(LS) localStorage.setItem(k, v); }catch(e){}
+    return Promise.resolve();
+  }
+};
+var SKEY = "cealla-forge-state";
+var saveTimer;
+function note(t){ $("saveNote").textContent = t; }
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    if(!store.ok){ note("Export to save"); return; }
+    store.set(SKEY, JSON.stringify({
+      config: S.config, map: S.map, entries: S.entries,
+      adversaries: S.adversaries, gh: gh   /* token is never written here */
+    })).then(function(){
+      var d = new Date();
+      note("Draft kept " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"));
+    });
+  }, 500);
+}
+
+/* ============================================================
+   Field descriptors
+   ============================================================ */
+var ENV_FIELDS = [
+  { g:"Identity", fields:[
+    { k:"name", label:"Name", type:"text", cls:"", req:true, ph:"Jhess" },
+    { k:"slug", label:"Slug", type:"text", cls:"", ph:"jhess",
+      hint:"Appended to the link base to build the entry's URL." },
+    { k:"link", label:"Page link", type:"text", cls:"", ph:"/cities/jhess",
+      hint:"Optional. When set, the map popup and the index send readers here instead of the environment index. Meant for city gazetteer pages." }
+  ]},
+  { g:"Classification", fields:[
+    { k:"kind", label:"Kind", type:"select", opts:KINDS, cls:"sm",
+      hint:"Sets the badge and whether a beacon pings on the map." },
+    { k:"tier", label:"Tier", type:"select", opts:TIERS, cls:"sm", num:true },
+    { k:"envType", label:"Environment type", type:"select", opts:ENV_TYPES, cls:"sm" }
+  ]},
+  { g:"Description", fields:[
+    { k:"flavor", label:"Flavor", type:"textarea", cls:"wide",
+      ph:"One line of scene-setting. Renders in italics.",
+      hint:"Inline <b>bold</b> is allowed anywhere in this tool — the widgets write these fields straight into the page." },
+    { k:"impulses", label:"Impulses", type:"text", cls:"wide", ph:"Swallow the careless, reward the patient" }
+  ]},
+  { g:"Stats", fields:[
+    { k:"difficulty", label:"Difficulty", type:"number", cls:"sm", num:true },
+    { k:"adversaries", label:"Potential adversaries", type:"text", cls:"",
+      ph:"Rust Hound, Ash Prophet", pick:"adv",
+      hint:"A plain list. Click a name below to add it." }
+  ]},
+  { g:"Map placement", fields:[
+    { k:"col", label:"Column", type:"number", cls:"sm", num:true },
+    { k:"row", label:"Row", type:"number", cls:"sm", num:true },
+    { k:"px", label:"Beacon X", type:"number", cls:"sm", num:true },
+    { k:"py", label:"Beacon Y", type:"number", cls:"sm", num:true },
+    { k:"__pick", label:"", type:"pick" }
+  ]}
+];
+
+var ADV_FIELDS = [
+  { g:"Identity", fields:[
+    { k:"name", label:"Name", type:"text", req:true, ph:"Rust Hound" },
+    { k:"slug", label:"Slug", type:"text", ph:"rust-hound" }
+  ]},
+  { g:"Classification", fields:[
+    { k:"tier", label:"Tier", type:"select", opts:TIERS, cls:"sm", num:true },
+    { k:"advType", label:"Adversary type", type:"select", opts:ADV_TYPES, cls:"sm" }
+  ]},
+  { g:"Description", fields:[
+    { k:"flavor", label:"Flavor", type:"textarea", cls:"wide",
+      ph:"One line describing what this thing looks like." },
+    { k:"motives", label:"Motives & tactics", type:"text", cls:"wide",
+      ph:"Encircle, harry the wounded, flee when outnumbered" }
+  ]},
+  { g:"Stats", fields:[
+    { k:"difficulty", label:"Difficulty", type:"number", cls:"sm", num:true },
+    { k:"thresholds", label:"Thresholds", type:"text", cls:"sm", ph:"8/15" },
+    { k:"hp", label:"HP", type:"number", cls:"sm", num:true },
+    { k:"stress", label:"Stress", type:"number", cls:"sm", num:true },
+    { k:"atk", label:"ATK", type:"text", cls:"sm", ph:"+2" }
+  ]},
+  { g:"Standard attack", fields:[
+    { k:"attack.name", label:"Weapon", type:"text", ph:"Rusted Blade" },
+    { k:"attack.range", label:"Range", type:"text", cls:"sm", ph:"Melee" },
+    { k:"attack.damage", label:"Damage", type:"text", cls:"sm", ph:"1d8+2 phy" }
+  ]},
+  { g:"Experience", fields:[
+    { k:"experience", label:"Experience", type:"text", cls:"wide", ph:"Scavenging +2" }
+  ]},
+  { g:"Known locations", fields:[
+    { k:"location", label:"Where it is found", type:"textarea", cls:"wide",
+      ph:"Hunts the drainage tunnels beneath the Ardenfell market, and nests in the sunken barges out on the mire.",
+      hint:"A sentence or two, printed as prose in the adversary catalogue. Inline <b>bold</b> is allowed. No coordinates \u2014 the catalogue's map button is the way to the map." }
+  ]}
+];
+
+/* nested get/set for "attack.name" */
+function getVal(o, k){
+  var p = k.split("."), v = o;
+  for(var i=0;i<p.length;i++){ if(v==null) return undefined; v = v[p[i]]; }
+  return v;
+}
+function setVal(o, k, val){
+  var p = k.split("."), t = o;
+  for(var i=0;i<p.length-1;i++){ if(typeof t[p[i]] !== "object" || t[p[i]]===null) t[p[i]] = {}; t = t[p[i]]; }
+  if(val === "" || val === null || (typeof val === "number" && isNaN(val))) delete t[p[p.length-1]];
+  else t[p[p.length-1]] = val;
+}
+
+/* ============================================================
+   Form rendering
+   ============================================================ */
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function slugify(s){
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+
+function fieldHTML(f, obj, idp){
+  if(f.type === "pick"){
+    return '<div class="f wide"><button class="btn sm ghost" data-act="pick">Open the map picker</button>' +
+      '<p class="hint">Column and row light the hex up. The beacon pair is optional — set it to move the ping onto the drawn symbol instead of the hex centre.</p></div>';
+  }
+  var v = getVal(obj, f.k);
+  if(v === undefined || v === null) v = "";
+  var id = "d_" + idp + "-" + f.k.replace(".","_");
+  var out = '<div class="f ' + (f.cls||"") + '">';
+  out += '<label for="' + id + '">' + esc(f.label) + (f.req ? ' *' : '') + '</label>';
+  if(f.type === "select"){
+    out += '<select id="' + id + '" data-k="' + f.k + '"' + (f.num ? ' data-num="1"' : '') + '>';
+    (f.opts||[]).forEach(function(o){
+      var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : (o || "— none —");
+      out += '<option value="' + esc(val) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(lab) + '</option>';
+    });
+    out += '</select>';
+  } else if(f.type === "textarea"){
+    out += '<textarea id="' + id + '" data-k="' + f.k + '" placeholder="' + esc(f.ph||"") + '">' + esc(v) + '</textarea>';
+  } else {
+    out += '<input id="' + id + '" type="' + (f.type==="number" ? "number" : "text") + '" data-k="' + f.k + '"' +
+      (f.num ? ' data-num="1"' : '') + ' value="' + esc(v) + '" placeholder="' + esc(f.ph||"") + '">';
+  }
+  if(f.pick === "adv"){
+    out += '<div class="chips" data-picker="adv"></div>';
+  }
+  if(f.hint) out += '<p class="hint">' + f.hint + '</p>';
+  out += '</div>';
+  return out;
+}
+
+function featHTML(f, i){
+  f = f || {};
+  return '<div class="feat" data-fi="' + i + '">' +
+    '<div class="feat-head"><span>Feature ' + (i+1) + '</span>' +
+      '<button class="btn sm ghost" data-act="feat-up">Up</button>' +
+      '<button class="btn sm ghost" data-act="feat-down">Down</button>' +
+      '<button class="btn sm danger" data-act="feat-del">Remove</button></div>' +
+    '<div class="row">' +
+      '<div class="f"><label>Name</label><input data-fk="name" value="' + esc(f.name||"") + '" placeholder="Collapsing Gantry"></div>' +
+      '<div class="f sm"><label>Type</label><input data-fk="type" list="featTypes" value="' + esc(f.type||"") + '" placeholder="Action"></div>' +
+    '</div>' +
+    '<div class="row" style="margin-bottom:0"><div class="f wide"><label>Effect</label>' +
+      '<textarea data-fk="text" placeholder="What happens. Inline <b>bold</b> is allowed.">' + esc(f.text||"") + '</textarea></div></div>' +
+  '</div>';
+}
+
+function renderForm(which){
+  var arr = which === "env" ? S.entries : S.adversaries;
+  var defs = which === "env" ? ENV_FIELDS : ADV_FIELDS;
+  var host = $(which + "Form");
+  var obj = byUid(arr, S.sel[which]);
+
+  if(!obj){
+    host.innerHTML = '<p class="empty">Nothing selected.<br><br>' +
+      (arr.length ? 'Pick something from the list to edit it.'
+                  : 'Add ' + (which==="env" ? 'an environment' : 'an adversary') + ' to start the file.') + '</p>';
+    return;
+  }
+
+  var h = '';
+  defs.forEach(function(grp){
+    h += '<div class="group"><p class="eyebrow">' + esc(grp.g) + '</p><div class="row">';
+    grp.fields.forEach(function(f){ h += fieldHTML(f, obj, which); });
+    h += '</div></div>';
+  });
+
+  h += '<div class="group"><p class="eyebrow">Features</p><div id="d_' + which + 'Feats">';
+  (obj.features||[]).forEach(function(f,i){ h += featHTML(f,i); });
+  if(!(obj.features||[]).length) h += '<p class="hint" style="margin-bottom:12px">No features yet.</p>';
+  h += '</div><button class="btn sm" data-act="feat-add">Add feature</button></div>';
+
+  h += '<div class="group"><p class="eyebrow">Entry</p>' +
+       '<button class="btn danger" data-act="del">Delete this entry</button></div>';
+
+  host.innerHTML = h;
+  paintPickers(which, obj);
+}
+
+/* adversary-name chips under the environment's adversaries field */
+function paintPickers(which, obj){
+  var host = $(which + "Form");
+  var box = host.querySelector('[data-picker="adv"]');
+  if(!box) return;
+  if(!S.adversaries.length){
+    box.innerHTML = '<span class="hint">Define adversaries first and they show up here as one-click chips.</span>';
+    return;
+  }
+  var cur = (obj.adversaries||"").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+  box.innerHTML = S.adversaries.map(function(a){
+    var on = cur.indexOf(a.name) > -1;
+    return '<button class="chip' + (on ? ' is-on' : '') + '" data-add="' + esc(a.name) + '">' + esc(a.name||"Untitled") + '</button>';
+  }).join("");
+}
+
+/* ============================================================
+   Lists
+   ============================================================ */
+function renderList(which){
+  var arr = which === "env" ? S.entries : S.adversaries;
+  var q = S.q[which].toLowerCase();
+  var host = $(which + "List");
+  var pool = arr.filter(function(e){ return !q || String(e.name||"").toLowerCase().indexOf(q) > -1; });
+
+  if(!pool.length){
+    host.innerHTML = '<p class="empty">' + (arr.length
+      ? 'Nothing under that name.'
+      : (which==="env" ? 'No environments yet.' : 'No adversaries yet.')) + '</p>';
+    return;
+  }
+  host.innerHTML = pool.map(function(e){
+    var bits = [];
+    if(e.tier != null && e.tier !== "") bits.push("Tier " + e.tier);
+    var t = which === "env" ? e.envType : e.advType;
+    if(t) bits.push(t);
+    if(which === "env" && e.col != null && e.row != null){
+      bits.push('<i>' + String(e.col).padStart(2,"0") + "." + String(e.row).padStart(2,"0") + '</i>');
+    }
+    return '<button class="hit' + (e._uid === S.sel[which] ? ' is-on' : '') + '" data-uid="' + e._uid + '">' +
+      '<b>' + esc(e.name || "Untitled") + '</b>' +
+      '<u>' + (bits.join(" &middot; ") || "No details yet") + '</u></button>';
+  }).join("");
+}
+
+function refresh(which){
+  renderList(which); renderForm(which); counts(); persist();
+}
+function counts(){
+  $("cEnv").textContent = S.entries.length;
+  $("cAdv").textContent = S.adversaries.length;
+}
+
+/* ============================================================
+   Serialiser
+   ============================================================ */
+function q_(s){
+  return '"' + String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"')
+    .replace(/\r/g,"").replace(/\n/g,"\\n") + '"';
+}
+function lit(v){ return typeof v === "number" ? String(v) : q_(v); }
+function has(o,k){
+  var v = getVal(o,k);
+  return v !== undefined && v !== null && v !== "" && !(typeof v === "number" && isNaN(v));
+}
+function pair(o,k,name){ return (name||k.split(".").pop()) + ": " + lit(getVal(o,k)); }
+
+function featLines(o, indent){
+  var f = (o.features||[]).filter(function(x){ return x && (x.name || x.text); });
+  if(!f.length) return null;
+  var pad = " ".repeat(indent);
+  var inner = f.map(function(x){
+    var bits = [];
+    if(x.name) bits.push("name: " + q_(x.name));
+    if(x.type) bits.push("type: " + q_(x.type));
+    if(x.text) bits.push("text: " + q_(x.text));
+    return pad + "  { " + bits.join(", ") + " }";
+  }).join(",\n");
+  return pad + "features: [\n" + inner + "\n" + pad + "]";
+}
+
+function entryBlock(o, kind){
+  var L = [];
+  var head = "name: " + q_(o.name || "Untitled");
+  if(has(o,"slug")) head += ", slug: " + q_(o.slug);
+  if(kind === "env" && has(o,"link")) head += ", link: " + q_(o.link);
+  L.push(head);
+
+  if(kind === "env"){
+    var cls = [];
+    if(has(o,"kind")) cls.push(pair(o,"kind"));
+    if(has(o,"tier")) cls.push(pair(o,"tier"));
+    if(has(o,"envType")) cls.push(pair(o,"envType"));
+    if(cls.length) L.push(cls.join(", "));
+
+    var pos = [];
+    ["col","row","px","py"].forEach(function(k){ if(has(o,k)) pos.push(pair(o,k)); });
+    if(pos.length) L.push(pos.join(", "));
+
+    if(has(o,"flavor")) L.push(pair(o,"flavor"));
+    if(has(o,"impulses")) L.push(pair(o,"impulses"));
+    var st = [];
+    if(has(o,"difficulty")) st.push(pair(o,"difficulty"));
+    if(has(o,"adversaries")) st.push(pair(o,"adversaries"));
+    if(st.length) L.push(st.join(", "));
+  } else {
+    var c2 = [];
+    if(has(o,"tier")) c2.push(pair(o,"tier"));
+    if(has(o,"advType")) c2.push(pair(o,"advType"));
+    if(c2.length) L.push(c2.join(", "));
+
+    if(has(o,"flavor")) L.push(pair(o,"flavor"));
+    if(has(o,"motives")) L.push(pair(o,"motives"));
+
+    var s2 = [];
+    ["difficulty","thresholds","hp","stress","atk"].forEach(function(k){ if(has(o,k)) s2.push(pair(o,k)); });
+    if(s2.length) L.push(s2.join(", "));
+
+    var atk = [];
+    ["attack.name","attack.range","attack.damage"].forEach(function(k){ if(has(o,k)) atk.push(pair(o,k)); });
+    if(atk.length) L.push("attack: { " + atk.join(", ") + " }");
+
+    if(has(o,"experience")) L.push(pair(o,"experience"));
+    if(has(o,"location")) L.push(pair(o,"location"));
+  }
+
+  var f = featLines(o, 6);
+  if(f) L.push(f.replace(/^ {6}/,""));
+
+  return "    { " + L.join(",\n      ") + " }";
+}
+
+function build(){
+  var out = "";
+  out += "/* ============================================================\n";
+  out += "   cealla-data.js — shared content for the Cealla widgets.\n";
+  out += "   Loaded by the hex map, the environment index, and the\n";
+  out += "   adversary index. Entries carrying col/row also become\n";
+  out += "   lit hexes on the map.\n";
+  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla Data Forge.\n";
+  out += "   ============================================================ */\n";
+  out += "window.CEALLA_DATA = {\n\n";
+  out += "  linkBase: " + q_(S.config.linkBase || "/environments") + ",\n";
+  out += "  mapPage: " + q_(S.config.mapPage == null ? "" : S.config.mapPage) + ",\n\n";
+
+  out += "  entries: [\n";
+  out += S.entries.map(function(e){ return entryBlock(e,"env"); }).join(",\n\n");
+  out += (S.entries.length ? "\n" : "") + "  ],\n\n";
+
+  out += "  adversaries: [\n";
+  out += S.adversaries.map(function(e){ return entryBlock(e,"adv"); }).join(",\n\n");
+  out += (S.adversaries.length ? "\n" : "") + "  ]\n";
+
+  out += "};\n";
+  return out;
+}
+
+/* ============================================================
+   Validation
+   ============================================================ */
+function validate(){
+  var out = [];
+  function add(sev, where, msg){ out.push({sev:sev, where:where, msg:msg}); }
+
+  var slugs = {}, cells = {}, advNames = {};
+  S.adversaries.forEach(function(a){ if(a.name) advNames[a.name.toLowerCase()] = true; });
+
+  [["Environment", S.entries], ["Adversary", S.adversaries]].forEach(function(pairArr){
+    var lab = pairArr[0], arr = pairArr[1];
+    arr.forEach(function(e){
+      var who = lab + ' "' + (e.name || "Untitled") + '"';
+      if(!e.name) add("error", lab, "An entry has no name. The widgets sort and search on it.");
+      if(e.slug){
+        var key = e.slug.toLowerCase();
+        if(slugs[key]) add("error", who, "Slug " + e.slug + " is already used by " + slugs[key] + ".");
+        else slugs[key] = e.name || "another entry";
+        if(!/^[a-z0-9-]+$/.test(e.slug)) add("warn", who, "Slug has characters that will need escaping in a URL.");
+      } else {
+        add("warn", who, "No slug, so no link to a full entry will render.");
+      }
+      (e.features||[]).forEach(function(f,i){
+        if(!f.name && f.text) add("warn", who, "Feature " + (i+1) + " has effect text but no name.");
+        if(f.name && !f.text) add("warn", who, 'Feature "' + f.name + '" has no effect text.');
+      });
+    });
+  });
+
+  S.entries.forEach(function(e){
+    var who = 'Environment "' + (e.name || "Untitled") + '"';
+    var hasCol = e.col != null && e.col !== "", hasRow = e.row != null && e.row !== "";
+    if(hasCol !== hasRow){
+      add("error", who, "Has a column or a row but not both, so it will be ignored by the map.");
+    } else if(hasCol){
+      if(e.col < 0 || e.col >= S.map.cols || e.row < 0 || e.row >= S.map.rows)
+        add("error", who, "Sits outside the " + S.map.cols + " x " + S.map.rows + " grid.");
+      var k = e.col + ":" + e.row;
+      if(cells[k]) add("error", who, "Shares hex " + k + " with " + cells[k] + ". The map keeps only one.");
+      else cells[k] = e.name || "another entry";
+    }
+    if((e.px == null) !== (e.py == null)) add("warn", who, "Has one beacon coordinate but not the other; both are needed.");
+    if(e.link){
+      if(/\s/.test(e.link)) add("error", who, "Page link contains whitespace and will break as a URL.");
+      else if(!/^(\/|https?:\/\/)/.test(e.link)) add("warn", who, "Page link does not start with / \u2014 it will resolve relative to whatever page the reader is on.");
+    } else if(e.kind === "city"){
+      add("warn", who, "Is a city with no page link, so readers land on the environment index. Fine until its gazetteer page exists.");
+    }
+    (e.adversaries||"").split(",").map(function(s){return s.trim();}).filter(Boolean).forEach(function(n){
+      if(!advNames[n.toLowerCase()]) add("warn", who, 'Lists "' + n + '", which is not a defined adversary. Fine if deliberate — it is only display text.');
+    });
+  });
+
+  if(!S.entries.length && !S.adversaries.length) add("warn", "File", "No entries at all. The widgets will fall back to their inline placeholders.");
+  return out;
+}
+
+function renderOut(){
+  $("outCode").textContent = build();
+  var iss = validate(), host = $("issues");
+  if(!iss.length){ host.innerHTML = '<div class="ok">All checks passed</div>'; return; }
+  host.innerHTML = iss.map(function(i){
+    return '<div class="issue ' + (i.sev==="warn"?"warn":"") + '"><b>' + (i.sev==="warn"?"Check":"Fix") + '</b>' +
+      '<span><strong class="who">' + esc(i.where) + '</strong> — ' + esc(i.msg) + '</span></div>';
+  }).join("");
+}
+
+/* ============================================================
+   Hex picker
+   ============================================================ */
+var pick = {
+  target: null, which: "env", mode: "hex",
+  k: 1, panX: 0, panY: 0, img: null, imgOk: false,
+  hover: null, drag: null, moved: false
+};
+var SQ3 = Math.sqrt(3);
+function geo(){
+  var m = S.map, s = m.hexSize;
+  return {
+    s: s,
+    gw: s * SQ3 * (m.cols + 0.5),
+    gh: s * (1.5 * m.rows + 0.5),
+    x0: -s * SQ3 * 0.5,
+    y0: -s
+  };
+}
+function hexCenter(col,row){
+  var s = S.map.hexSize;
+  var q = col - ((row - (row & 1)) / 2), r = row;
+  return { x: s * SQ3 * (q + r/2), y: s * 1.5 * r };
+}
+
+
+function openPicker(which, obj){
+  pick.target = obj; pick.which = which; pick.mode = "hex"; pick.moved = false;
+  $("pickModal").classList.add("is-on");
+  ROOT.querySelectorAll(".mode").forEach(function(b){
+    b.classList.toggle("is-on", b.getAttribute("data-mode") === "hex");
+  });
+  $("pickMode").textContent = "Click a hex to set its col and row.";
+  if(!pick.img || pick.img.src !== S.map.baseImage){
+    pick.imgOk = false;
+    pick.img = new Image();
+    pick.img.onload = function(){ pick.imgOk = true; drawPick(); };
+    pick.img.onerror = function(){ pick.imgOk = false; drawPick(); };
+    pick.img.src = S.map.baseImage;
+  }
+  requestAnimationFrame(resetView);
+  readout();
+}
+function closePicker(){ $("pickModal").classList.remove("is-on"); }
+
+function sizeCanvas(){
+  var c = $("pickCanvas");
+  var r = c.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  c.width = Math.max(1, Math.round(r.width * dpr));
+  c.height = Math.max(1, Math.round(r.height * dpr));
+  c._dpr = dpr; c._w = r.width; c._h = r.height;
+}
+function resetView(){
+  sizeCanvas();
+  var c = $("pickCanvas"), g = geo();
+  var k = Math.min(c._w / g.gw, c._h / g.gh);
+  pick.k = k;
+  pick.panX = (c._w - g.gw * k) / 2;
+  pick.panY = (c._h - g.gh * k) / 2;
+  drawPick();
+}
+function toScreen(wx, wy){
+  var g = geo();
+  return { x: (wx - g.x0) * pick.k + pick.panX, y: (wy - g.y0) * pick.k + pick.panY };
+}
+function toWorld(sx, sy){
+  var g = geo();
+  return { x: (sx - pick.panX) / pick.k + g.x0, y: (sy - pick.panY) / pick.k + g.y0 };
+}
+
+function drawPick(){
+  var c = $("pickCanvas");
+  if(!c.width) sizeCanvas();
+  var ctx = c.getContext("2d"), g = geo(), m = S.map, dpr = c._dpr || 1;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,c._w,c._h);
+  ctx.fillStyle = "#0b0a09"; ctx.fillRect(0,0,c._w,c._h);
+
+  ctx.save();
+  ctx.translate(pick.panX, pick.panY);
+  ctx.scale(pick.k, pick.k);
+
+  if(pick.imgOk){
+    ctx.drawImage(pick.img, 0, 0, g.gw, g.gh);
+  } else {
+    ctx.fillStyle = "#14120f"; ctx.fillRect(0,0,g.gw,g.gh);
+  }
+
+  /* which cells are taken, and by whom */
+  var taken = {};
+  S.entries.forEach(function(e){
+    if(e.col != null && e.row != null) taken[e.col + ":" + e.row] = e;
+  });
+  var t = pick.target;
+
+  ctx.lineWidth = 1 / pick.k;
+  for(var row = 0; row < m.rows; row++){
+    for(var col = 0; col < m.cols; col++){
+      var ctr = hexCenter(col,row);
+      var cx = ctr.x - g.x0, cy = ctr.y - g.y0;
+      ctx.beginPath();
+      for(var i=0;i<6;i++){
+        var a = Math.PI/180 * (60*i - 30);
+        var px = cx + m.hexSize * Math.cos(a), py = cy + m.hexSize * Math.sin(a);
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.closePath();
+      var key = col + ":" + row;
+      var occ = taken[key];
+      var isSelf = t && t.col === col && t.row === row;
+      if(isSelf){
+        ctx.fillStyle = "rgba(208,69,60,.42)"; ctx.fill();
+        ctx.strokeStyle = "#e56a5f"; ctx.lineWidth = 2.5/pick.k; ctx.stroke();
+        ctx.lineWidth = 1/pick.k;
+      } else if(occ){
+        ctx.fillStyle = "rgba(208,69,60,.16)"; ctx.fill();
+        ctx.strokeStyle = "rgba(208,69,60,.75)"; ctx.stroke();
+      } else if(pick.hover && pick.hover.col === col && pick.hover.row === row){
+        ctx.fillStyle = "rgba(242,236,223,.14)"; ctx.fill();
+        ctx.strokeStyle = "rgba(242,236,223,.7)"; ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(42,33,24,.55)"; ctx.stroke();
+      }
+    }
+  }
+
+  /* beacon crosshair */
+  if(t && t.px != null && t.py != null && m.imgW && m.imgH){
+    var bx = (t.px / m.imgW) * g.gw, by = (t.py / m.imgH) * g.gh;
+    ctx.strokeStyle = "#e56a5f"; ctx.lineWidth = 2/pick.k;
+    ctx.beginPath();
+    ctx.moveTo(bx - 14/pick.k, by); ctx.lineTo(bx + 14/pick.k, by);
+    ctx.moveTo(bx, by - 14/pick.k); ctx.lineTo(bx, by + 14/pick.k);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, by, 8/pick.k, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function nearestHex(wx, wy){
+  var m = S.map, best = null, bd = Infinity;
+  for(var row=0; row<m.rows; row++){
+    for(var col=0; col<m.cols; col++){
+      var c = hexCenter(col,row);
+      var dx = c.x - wx, dy = c.y - wy, d = dx*dx + dy*dy;
+      if(d < bd){ bd = d; best = {col:col,row:row}; }
+    }
+  }
+  return best;
+}
+function readout(){
+  var t = pick.target;
+  $("pickColRow").textContent = (t && t.col != null && t.row != null)
+    ? String(t.col).padStart(2,"0") + "." + String(t.row).padStart(2,"0") : "—";
+  $("pickPx").textContent = (t && t.px != null && t.py != null)
+    ? Math.round(t.px) + ", " + Math.round(t.py) : "—";
+}
+
+/* ============================================================
+   Wiring
+   ============================================================ */
+function newObj(which){
+  var o = stamp(which === "env" ? { name:"", features:[] } : { name:"", features:[] });
+  o._auto = true;
+  (which === "env" ? S.entries : S.adversaries).push(o);
+  S.sel[which] = o._uid;
+  S.q[which] = ""; $(which + "Search").value = "";
+  refresh(which);
+  setTimeout(function(){
+    var el = $(which + "Form").querySelector('input[data-k="name"]');
+    if(el) el.focus();
+  }, 30);
+}
+
+["env","adv"].forEach(function(which){
+  $(which + "Search").addEventListener("input", function(e){
+    S.q[which] = e.target.value.trim(); renderList(which);
+  });
+  $(which + "List").addEventListener("click", function(e){
+    var b = e.target.closest(".hit"); if(!b) return;
+    S.sel[which] = Number(b.getAttribute("data-uid"));
+    renderList(which); renderForm(which);
+  });
+
+  var form = $(which + "Form");
+
+  /* write-through: every keystroke lands on the object */
+  form.addEventListener("input", function(e){
+    var obj = byUid(which === "env" ? S.entries : S.adversaries, S.sel[which]);
+    if(!obj) return;
+    var el = e.target, k = el.getAttribute("data-k"), fk = el.getAttribute("data-fk");
+
+    if(k){
+      var v = el.value;
+      if(el.getAttribute("data-num")) v = v === "" ? "" : Number(v);
+      setVal(obj, k, v);
+      if(k === "name"){
+        if(obj._auto !== false){
+          obj.slug = slugify(v);
+          var se = form.querySelector('input[data-k="slug"]');
+          if(se) se.value = obj.slug;
+        }
+        renderList(which);
+      }
+      if(k === "slug") obj._auto = false;
+      if(k === "adversaries") paintPickers(which, obj);
+      if(k === "tier" || k === "envType" || k === "advType" || k === "col" || k === "row") renderList(which);
+    } else if(fk){
+      var card = el.closest(".feat");
+      var i = Number(card.getAttribute("data-fi"));
+      obj.features = obj.features || [];
+      obj.features[i] = obj.features[i] || {};
+      if(el.value === "") delete obj.features[i][fk];
+      else obj.features[i][fk] = el.value;
+    }
+    persist();
+  });
+
+  form.addEventListener("click", function(e){
+    var obj = byUid(which === "env" ? S.entries : S.adversaries, S.sel[which]);
+    if(!obj) return;
+    var add = e.target.closest("[data-add]");
+    if(add){
+      var name = add.getAttribute("data-add");
+      var cur = (obj.adversaries||"").split(",").map(function(s){return s.trim();}).filter(Boolean);
+      var at = cur.indexOf(name);
+      if(at > -1) cur.splice(at,1); else cur.push(name);
+      obj.adversaries = cur.join(", ");
+      var inp = form.querySelector('input[data-k="adversaries"]');
+      if(inp) inp.value = obj.adversaries;
+      paintPickers(which, obj); persist();
+      return;
+    }
+    var act = e.target.closest("[data-act]");
+    if(!act) return;
+    var a = act.getAttribute("data-act");
+
+    if(a === "feat-add"){
+      obj.features = obj.features || [];
+      obj.features.push({ name:"", type:"", text:"" });
+      renderForm(which); persist(); return;
+    }
+    var card = act.closest(".feat");
+    if(card){
+      var i = Number(card.getAttribute("data-fi"));
+      if(a === "feat-del"){ obj.features.splice(i,1); renderForm(which); persist(); return; }
+      if(a === "feat-up" && i > 0){
+        var tmp = obj.features[i-1]; obj.features[i-1] = obj.features[i]; obj.features[i] = tmp;
+        renderForm(which); persist(); return;
+      }
+      if(a === "feat-down" && i < obj.features.length - 1){
+        var t2 = obj.features[i+1]; obj.features[i+1] = obj.features[i]; obj.features[i] = t2;
+        renderForm(which); persist(); return;
+      }
+    }
+    if(a === "del"){
+      if(!confirm('Delete "' + (obj.name || "this entry") + '"? This cannot be undone.')) return;
+      var arr = which === "env" ? S.entries : S.adversaries;
+      arr.splice(arr.indexOf(obj), 1);
+      S.sel[which] = arr.length ? arr[Math.max(0, arr.length-1)]._uid : null;
+      refresh(which); return;
+    }
+    if(a === "pick"){ openPicker(which, obj); }
+  });
+});
+
+ROOT.querySelectorAll("[data-new]").forEach(function(b){
+  b.addEventListener("click", function(){ newObj(b.getAttribute("data-new")); });
+});
+ROOT.querySelectorAll("[data-dup]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var which = b.getAttribute("data-dup");
+    var arr = which === "env" ? S.entries : S.adversaries;
+    var src = byUid(arr, S.sel[which]);
+    if(!src){ alert("Select an entry to duplicate first."); return; }
+    var copy = JSON.parse(JSON.stringify(src));
+    delete copy._uid;
+    copy.name = (src.name || "Untitled") + " copy";
+    copy.slug = slugify(copy.name);
+    copy._auto = true;
+    delete copy.col; delete copy.row; delete copy.px; delete copy.py;
+    stamp(copy); arr.push(copy);
+    S.sel[which] = copy._uid;
+    refresh(which);
+  });
+});
+
+/* tabs */
+$("tabs").addEventListener("click", function(e){
+  var b = e.target.closest(".tab"); if(!b) return;
+  var t = b.getAttribute("data-tab");
+  S.tab = t;
+  ROOT.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("is-on", x === b); });
+  ROOT.querySelectorAll(".pane").forEach(function(p){
+    p.classList.toggle("is-on", p.id === "d_pane-" + t);
+  });
+  if(t === "out") renderOut();
+});
+
+/* settings */
+function bindSetting(id, obj, key, num){
+  var el = $(id);
+  el.value = obj[key] == null ? "" : obj[key];
+  el.addEventListener("input", function(){
+    obj[key] = num ? (el.value === "" ? "" : Number(el.value)) : el.value;
+    persist();
+  });
+}
+function bindAllSettings(){
+  bindSetting("setLinkBase", S.config, "linkBase");
+  bindSetting("setMapPage", S.config, "mapPage");
+  bindSetting("setCols", S.map, "cols", true);
+  bindSetting("setRows", S.map, "rows", true);
+  bindSetting("setHexSize", S.map, "hexSize", true);
+  bindSetting("setImgW", S.map, "imgW", true);
+  bindSetting("setImgH", S.map, "imgH", true);
+  bindSetting("setBaseImage", S.map, "baseImage");
+}
+
+/* import */
+function adopt(d){
+  S.config.linkBase = d.linkBase != null ? d.linkBase : S.config.linkBase;
+  S.config.mapPage  = d.mapPage  != null ? d.mapPage  : S.config.mapPage;
+  S.entries     = (Array.isArray(d.entries) ? d.entries : []).map(function(e){ e._auto = false; return stamp(e); });
+  S.adversaries = (Array.isArray(d.adversaries) ? d.adversaries : []).map(function(e){
+    e._auto = false;
+    /* a draft from the coordinate-chip build: keep the text as a starting
+       point for the sentence rather than silently dropping it */
+    if(e.hexes && !e.location) e.location = "Hexes " + e.hexes + ".";
+    delete e.hexes;
+    return stamp(e);
+  });
+  S.sel.env = S.entries.length ? S.entries[0]._uid : null;
+  S.sel.adv = S.adversaries.length ? S.adversaries[0]._uid : null;
+  bindAllSettings();
+  refresh("env"); refresh("adv");
+}
+function importText(txt, fromGitHub){
+  var n = $("importNote");
+  txt = String(txt || "").trim();
+  if(!txt){ n.textContent = "Nothing to read — paste a file first."; return; }
+  var d = null;
+  try{
+    if(txt.charAt(0) === "{"){ d = JSON.parse(txt); }
+    else {
+      var w = {};
+      new Function("window", txt + "\n;return window;")(w);
+      d = w.CEALLA_DATA;
+    }
+  }catch(err){
+    n.textContent = "Could not read that: " + err.message;
+    return;
+  }
+  if(!d || typeof d !== "object"){
+    n.textContent = "That parsed, but no CEALLA_DATA object came out of it.";
+    return;
+  }
+  adopt(d);
+  n.textContent = "Loaded " + (d.entries||[]).length + " environments and " +
+    (d.adversaries||[]).length + " adversaries.";
+  if(!fromGitHub) lastSha = null;   /* pasted text is not necessarily the published version */
+}
+$("btnImport").addEventListener("click", function(){ importText($("importText").value); });
+$("btnImportFile").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ $("importText").value = r.result; importText(r.result); };
+  r.readAsText(f);
+  e.target.value = "";
+});
+$("btnClear").addEventListener("click", function(){
+  if(!confirm("Clear every entry in this tool? Export first if you want to keep this draft.")) return;
+  S.entries = []; S.adversaries = [];
+  S.sel.env = null; S.sel.adv = null;
+  refresh("env"); refresh("adv");
+});
+
+/* export */
+function download(){
+  var blob = new Blob([build()], { type: "text/javascript" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "cealla-data.js";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+$("btnDownload").addEventListener("click", download);
+$("btnDownload2").addEventListener("click", download);
+$("btnCopy").addEventListener("click", function(){
+  var txt = build();
+  var done = function(){ $("btnCopy").textContent = "Copied"; setTimeout(function(){ $("btnCopy").textContent = "Copy to clipboard"; }, 1400); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+});
+function fallbackCopy(t){
+  var ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+document.addEventListener("keydown", function(e){
+  if((e.ctrlKey || e.metaKey) && e.key === "s"){ e.preventDefault(); download(); }
+  if(e.key === "Escape" && $("pickModal").classList.contains("is-on")) closePicker();
+});
+
+/* picker wiring */
+ROOT.querySelectorAll(".mode").forEach(function(b){
+  b.addEventListener("click", function(){
+    pick.mode = b.getAttribute("data-mode");
+    ROOT.querySelectorAll(".mode").forEach(function(x){ x.classList.toggle("is-on", x === b); });
+    $("pickMode").textContent = pick.mode === "hex"
+      ? "Click a hex to set its col and row."
+      : "Click the drawn symbol to pin the beacon there.";
+  });
+});
+$("pickReset").addEventListener("click", resetView);
+$("pickDone").addEventListener("click", function(){
+  closePicker();
+  renderForm(pick.which); renderList(pick.which); persist();
+});
+$("pickModal").addEventListener("mousedown", function(e){
+  if(e.target === $("pickModal")) closePicker();
+});
+
+var cv = $("pickCanvas");
+cv.addEventListener("mousedown", function(e){
+  pick.drag = { x: e.clientX, y: e.clientY, panX: pick.panX, panY: pick.panY };
+  pick.moved = false;
+});
+window.addEventListener("mousemove", function(e){
+  if(pick.drag){
+    var dx = e.clientX - pick.drag.x, dy = e.clientY - pick.drag.y;
+    if(Math.abs(dx) > 3 || Math.abs(dy) > 3) pick.moved = true;
+    pick.panX = pick.drag.panX + dx; pick.panY = pick.drag.panY + dy;
+    drawPick();
+    return;
+  }
+  if(!$("pickModal").classList.contains("is-on")) return;
+  var r = cv.getBoundingClientRect();
+  if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom){
+    if(pick.hover){ pick.hover = null; drawPick(); }
+    return;
+  }
+  var w = toWorld(e.clientX - r.left, e.clientY - r.top);
+  var h = nearestHex(w.x, w.y);
+  if(!pick.hover || pick.hover.col !== h.col || pick.hover.row !== h.row){
+    pick.hover = h; drawPick();
+  }
+});
+window.addEventListener("mouseup", function(){ pick.drag = null; });
+cv.addEventListener("click", function(e){
+  if(pick.moved || !pick.target) return;
+  var r = cv.getBoundingClientRect();
+  var w = toWorld(e.clientX - r.left, e.clientY - r.top);
+  var g = geo();
+  if(pick.mode === "hex"){
+    var h = nearestHex(w.x, w.y);
+    pick.target.col = h.col; pick.target.row = h.row;
+  } else {
+    pick.target.px = Math.round((w.x - g.x0) / g.gw * S.map.imgW);
+    pick.target.py = Math.round((w.y - g.y0) / g.gh * S.map.imgH);
+  }
+  readout(); drawPick(); persist();
+});
+cv.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var r = cv.getBoundingClientRect();
+  var mx = e.clientX - r.left, my = e.clientY - r.top;
+  var before = toWorld(mx, my);
+  var f = e.deltaY < 0 ? 1.15 : 1/1.15;
+  pick.k = Math.max(0.05, Math.min(40, pick.k * f));
+  var after = toWorld(mx, my);
+  var g = geo();
+  pick.panX += (after.x - before.x) * pick.k;
+  pick.panY += (after.y - before.y) * pick.k;
+  drawPick();
+}, { passive:false });
+window.addEventListener("resize", function(){
+  if($("pickModal").classList.contains("is-on")){ sizeCanvas(); drawPick(); }
+});
+
+/* datalist for feature types */
+var dl = document.createElement("datalist");
+dl.id = "featTypes";
+["Action","Reaction","Passive"].forEach(function(t){
+  var o = document.createElement("option"); o.value = t; dl.appendChild(o);
+});
+document.body.appendChild(dl);
+
+/* ============================================================
+   GitHub publishing
+   ============================================================ */
+gh = { owner:"", repo:"", branch:"main", path:"cealla-data.js", msg:"Update Cealla data" };
+var ghToken = "";          /* memory only unless the box below is ticked */
+var TKEY = "cealla-forge-token";
+
+/* The artifact sandbox blocks outbound calls to GitHub and forbids
+   localStorage, so the remember option only appears in a downloaded
+   copy. window.storage is the tell that we are still in the sandbox. */
+var sandboxed = !!(typeof window.storage !== "undefined" && window.storage);
+
+function b64(str){
+  var bytes = new TextEncoder().encode(str), bin = "";
+  for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function unb64(s){
+  var bin = atob(String(s).replace(/\s/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function logPub(line, reset){
+  var el = $("pubLog");
+  var t = new Date().toTimeString().slice(0,8);
+  if(reset) el.textContent = "";
+  el.textContent += (el.textContent ? "\n" : "") + t + "  " + line;
+  el.scrollTop = el.scrollHeight;
+}
+function ghReady(){
+  if(!gh.owner || !gh.repo){ logPub("Set an owner and a repository first."); return false; }
+  if(!ghToken){ logPub("Paste an access token first."); return false; }
+  return true;
+}
+function api(path, opts){
+  opts = opts || {};
+  var h = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "Authorization": "Bearer " + ghToken
+  };
+  if(opts.body) h["Content-Type"] = "application/json";
+  return fetch("https://api.github.com" + path, {
+    method: opts.method || "GET",
+    headers: h,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(r){
+    return r.text().then(function(txt){
+      var json = null;
+      try{ json = txt ? JSON.parse(txt) : null; }catch(e){}
+      return { ok:r.ok, status:r.status, json:json, raw:txt };
+    });
+  });
+}
+function explain(r){
+  if(r.status === 401) return "401 — the token was rejected. Check it was copied whole and has not expired.";
+  if(r.status === 403) return "403 — the token is valid but lacks Contents write on this repository, or you have hit a rate limit.";
+  if(r.status === 404) return "404 — no such repository, or the token cannot see it. Fine-grained tokens must list this repo explicitly.";
+  if(r.status === 409 || r.status === 422) return r.status + " — the file changed on GitHub since we last looked.";
+  var m = r.json && r.json.message ? r.json.message : r.raw.slice(0,120);
+  return r.status + " — " + m;
+}
+
+function testConn(){
+  if(!ghReady()) return;
+  logPub("Checking " + gh.owner + "/" + gh.repo + "…", true);
+  api("/repos/" + gh.owner + "/" + gh.repo).then(function(r){
+    if(!r.ok){ logPub(explain(r)); return; }
+    logPub("Repository found. Default branch is " + r.json.default_branch + ".");
+    logPub("Looking for " + gh.path + " on " + gh.branch + "…");
+    return api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" +
+               encodeURIComponent(gh.path) + "?ref=" + encodeURIComponent(gh.branch))
+      .then(function(f){
+        if(f.status === 404){ logPub("Not there yet — the first publish will create it."); return; }
+        if(!f.ok){ logPub(explain(f)); return; }
+        logPub("Found it, " + (f.json.size||0) + " bytes. The next publish will replace it.");
+      });
+  }).catch(function(e){
+    logPub("The request never completed: " + e.message);
+    logPub(netHint());
+  });
+}
+
+function putFile(content, sha, attempt){
+  var body = { message: gh.msg || "Update Cealla data", content: b64(content), branch: gh.branch || "main" };
+  if(sha) body.sha = sha;
+  return api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" + encodeURIComponent(gh.path),
+             { method:"PUT", body:body })
+    .then(function(r){
+      if(r.ok) return r;
+      /* someone else committed between our read and our write — re-read once */
+      if((r.status === 409 || r.status === 422) && attempt < 2){
+        logPub("The file moved under us. Re-reading and trying again…");
+        return api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" +
+                   encodeURIComponent(gh.path) + "?ref=" + encodeURIComponent(gh.branch))
+          .then(function(f){ return putFile(content, f.ok ? f.json.sha : null, attempt + 1); });
+      }
+      logPub(explain(r));
+      return null;
+    });
+}
+
+/* The SHA of the version this session started from. Publishing when the
+   remote SHA has moved on means someone else committed in the meantime
+   and their work is about to be overwritten. */
+var lastSha = null;
+
+function pullFile(){
+  if(!ghReady()) return;
+  logPub("Fetching " + gh.path + " from " + gh.branch + "…", true);
+  api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" +
+      encodeURIComponent(gh.path) + "?ref=" + encodeURIComponent(gh.branch))
+  .then(function(f){
+    if(f.status === 404){ logPub("Nothing published yet — there is nothing to load."); return; }
+    if(!f.ok){ logPub(explain(f)); return; }
+    var txt;
+    try{ txt = unb64(f.json.content); }
+    catch(e){ logPub("The file came back but could not be decoded: " + e.message); return; }
+    if(S.entries.length || S.adversaries.length){
+      if(!confirm("Loading the live file replaces everything currently in this tool. Continue?")) {
+        logPub("Left alone."); return;
+      }
+    }
+    $("importText").value = txt;
+    importText(txt, true);
+    lastSha = f.json.sha;
+    logPub("Loaded " + S.entries.length + " environments and " + S.adversaries.length +
+           " adversaries at " + lastSha.slice(0,7) + ".");
+    logPub("You are now editing on top of the published version.");
+  })
+  .catch(function(e){ logPub("The request never completed: " + e.message); logPub(netHint()); });
+}
+
+function netHint(){
+  if(sandboxed) return "Calls to GitHub are blocked in this chat window. Open the hosted copy instead.";
+  if(location.protocol === "file:")
+    return "This page is open as a file:// URL, which browsers may block. Open the hosted copy at your github.io address, or serve this folder over http.";
+  return "Check the connection and the repository fields, then try again.";
+}
+
+function publish(){
+  if(!ghReady()) return;
+  var bad = validate().filter(function(i){ return i.sev === "error"; });
+  if(bad.length && !confirm(bad.length + " problem" + (bad.length>1?"s":"") +
+      " will break something on the site. The Export tab lists them. Publish anyway?")) return;
+
+  logPub("Reading the current file…", true);
+  api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" +
+      encodeURIComponent(gh.path) + "?ref=" + encodeURIComponent(gh.branch))
+  .then(function(f){
+    var sha = null;
+    if(f.ok){
+      sha = f.json.sha;
+      if(lastSha === null){
+        if(!confirm("There is already a published file, and this session never loaded it.\n\n" +
+                    "Publishing replaces it entirely, so anything in the published version that is not in this draft will be lost.\n\n" +
+                    "Load the live file first, or continue if you know this draft is current.")) {
+          logPub("Stopped. Use \u201cLoad the live file\u201d first."); return null;
+        }
+      } else if(lastSha !== sha){
+        if(!confirm("The file on GitHub has changed since you loaded it (" +
+                    lastSha.slice(0,7) + " \u2192 " + sha.slice(0,7) + ").\n\n" +
+                    "A newer version was published from somewhere else. Continuing overwrites it.\n\n" +
+                    "Load the live file and redo your edits, or continue to overwrite.")) {
+          logPub("Stopped. Remote is at " + sha.slice(0,7) + ", you started from " + lastSha.slice(0,7) + ".");
+          return null;
+        }
+      }
+      logPub("Found the existing file. Committing an update…");
+    }
+    else if(f.status === 404){ logPub("No file there yet. Creating it…"); }
+    else { logPub(explain(f)); return null; }
+    return putFile(build(), sha, 1);
+  })
+  .then(function(r){
+    if(!r || !r.ok) return;
+    var c = r.json.commit || {};
+    if(r.json.content && r.json.content.sha) lastSha = r.json.content.sha;
+    logPub("Committed as " + (c.sha ? c.sha.slice(0,7) : "?") + ".");
+    logPub(S.entries.length + " environments, " + S.adversaries.length + " adversaries are now live-bound.");
+    logPub("GitHub Pages rebuilds in about a minute, then caches for roughly ten.");
+    if(c.html_url) logPub(c.html_url);
+  })
+  .catch(function(e){ logPub("The request never completed: " + e.message); logPub(netHint()); });
+}
+
+function paintUrls(){
+  var o = gh.owner || "USER", r = gh.repo || "REPO";
+  $("pagesUrls").textContent =
+    '<script src="https://' + o + '.github.io/' + r + '/' + (gh.path || "cealla-data.js") + '"><\/script>';
+}
+
+function bindGh(id, key){
+  var el = $(id);
+  el.value = gh[key] || "";
+  el.addEventListener("input", function(){ gh[key] = el.value.trim(); paintUrls(); persist(); });
+}
+/* Served from https://<owner>.github.io/<repo>/... — the address already
+   names the repository, so fill it in rather than making people type it. */
+(function(){
+  var m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if(!m) return;
+  if(!gh.owner) gh.owner = m[1];
+  var seg = location.pathname.split("/").filter(Boolean);
+  if(!gh.repo && seg.length > 1) gh.repo = seg[0];
+})();
+
+bindGh("ghOwner","owner"); bindGh("ghRepo","repo"); bindGh("ghBranch","branch");
+bindGh("ghPath","path"); bindGh("ghMsg","msg");
+
+$("ghToken").addEventListener("input", function(){
+  ghToken = this.value.trim();
+  if(!sandboxed && $("ghRemember").checked){
+    try{ localStorage.setItem(TKEY, ghToken); }catch(e){}
+  }
+});
+if(sandboxed){
+  $("ghTokenNote").textContent = "Held in memory for this session only. Calls to GitHub are blocked inside this chat window — download the file and open it locally to publish.";
+} else {
+  $("ghRememberRow").hidden = false;
+  $("ghTokenNote").textContent = /\.github\.io$/i.test(location.hostname)
+    ? "Held in memory unless you tick the box. Saved tokens are readable by every GitHub Pages site under this same github.io address, so only tick it if you control all of them. Reach this page from a bookmark, never a search result."
+    : "Held in memory for this session unless you tick the box. Never put this file anywhere public while a token is saved in it.";
+  var saved = null;
+  try{ saved = localStorage.getItem(TKEY); }catch(e){}
+  if(saved){ ghToken = saved; $("ghToken").value = saved; $("ghRemember").checked = true; }
+  $("ghRemember").addEventListener("change", function(){
+    try{
+      if(this.checked) localStorage.setItem(TKEY, ghToken);
+      else localStorage.removeItem(TKEY);
+    }catch(e){}
+  });
+}
+$("btnTest").addEventListener("click", testConn);
+$("btnPull").addEventListener("click", pullFile);
+$("btnPublish").addEventListener("click", publish);
+paintUrls();
+
+/* ============================================================
+   Boot
+   ============================================================ */
+bindAllSettings();
+counts();
+renderList("env"); renderForm("env");
+renderList("adv"); renderForm("adv");
+note(store.ok ? "Draft kept in this browser" : "Export to save");
+
+store.get(SKEY).then(function(raw){
+  if(!raw) return;
+  try{
+    var d = JSON.parse(raw);
+    if(d.map) S.map = Object.assign(S.map, d.map);
+    if(d.gh){
+      Object.keys(d.gh).forEach(function(k){ if(d.gh[k]) gh[k] = d.gh[k]; });
+      ["Owner:owner","Repo:repo","Branch:branch","Path:path","Msg:msg"].forEach(function(m){
+        var s = m.split(":"); $("gh" + s[0]).value = gh[s[1]] || "";
+      });
+      paintUrls();
+    }
+    adopt({ linkBase: d.config && d.config.linkBase, mapPage: d.config && d.config.mapPage,
+            entries: d.entries, adversaries: d.adversaries });
+  }catch(e){}
+});
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var ROOT = document.getElementById("forge-city");
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function $(id){ return document.getElementById("c_" + id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function slugify(s){
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+}
+var UID = 1;
+function stamp(o){ if(o._uid == null) o._uid = UID++; return o; }
+function byUid(arr, uid){
+  for(var i=0;i<arr.length;i++) if(arr[i]._uid === uid) return arr[i];
+  return null;
+}
+
+/* ============================================================
+   State + draft autosave (this tool is hosted on Pages, not
+   pasted into Squarespace, so localStorage is allowed here)
+   ============================================================ */
+var S = { cities: [], sel: { city: null, loc: null } };
+var DKEY = "cealla-city-forge-draft";
+var saveTimer;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{
+      localStorage.setItem(DKEY, JSON.stringify({ cities: S.cities }));
+      var d = new Date();
+      $("saveNote").textContent = "Draft kept " +
+        String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    }catch(e){ $("saveNote").textContent = "Draft not saved (storage blocked)"; }
+  }, 400);
+}
+function restoreDraft(){
+  try{
+    var raw = localStorage.getItem(DKEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    if(d && Array.isArray(d.cities)){
+      S.cities = d.cities.map(function(c){
+        c = stamp(c);
+        (c.districts||[]).forEach(stamp);
+        (c.pois||[]).forEach(stamp);
+        return c;
+      });
+    }
+  }catch(e){}
+}
+
+function curCity(){ return byUid(S.cities, S.sel.city); }
+function curLoc(){
+  var c = curCity();
+  return c ? byUid(c.pois || [], S.sel.loc) : null;
+}
+
+/* ============================================================
+   City list
+   ============================================================ */
+function renderCityList(){
+  $("cCity").textContent = S.cities.length;
+  var host = $("cityList");
+  if(!S.cities.length){
+    host.innerHTML = '<p class="empty">No cities yet. Add one, name it, paste its map art URL, and start placing locales.</p>';
+    return;
+  }
+  host.innerHTML = S.cities.map(function(c){
+    var d = (c.districts||[]).length, p = (c.pois||[]).length;
+    return '<button class="hit' + (c._uid === S.sel.city ? ' is-on' : '') + '" data-uid="' + c._uid + '">' +
+      esc(c.name || "Untitled") +
+      '<u>' + d + ' district' + (d===1?'':'s') + ' &middot; ' + p + ' locale' + (p===1?'':'s') + '</u></button>';
+  }).join("");
+}
+$("cityList").addEventListener("click", function(e){
+  var b = e.target.closest(".hit"); if(!b) return;
+  S.sel.city = Number(b.getAttribute("data-uid"));
+  S.sel.loc = null;
+  refresh();
+});
+$("btnAddCity").addEventListener("click", function(){
+  var c = stamp({ name:"", slug:"", image:"", w:null, h:null, districts:[], pois:[], _auto:true });
+  S.cities.push(c);
+  S.sel.city = c._uid; S.sel.loc = null;
+  refresh();
+  var el = ROOT.querySelector('#c_cityEdit input[data-k="name"]');
+  if(el) el.focus();
+});
+$("btnDupCity").addEventListener("click", function(){
+  var src = curCity(); if(!src) return;
+  var copy = JSON.parse(JSON.stringify(src));
+  delete copy._uid; stamp(copy);
+  (copy.districts||[]).forEach(function(d){ delete d._uid; stamp(d); });
+  (copy.pois||[]).forEach(function(p){ delete p._uid; stamp(p); });
+  copy.name = (copy.name || "Untitled") + " copy";
+  copy.slug = slugify(copy.name); copy._auto = true;
+  S.cities.push(copy);
+  S.sel.city = copy._uid; S.sel.loc = null;
+  refresh();
+});
+$("btnDelCity").addEventListener("click", function(){
+  var c = curCity(); if(!c) return;
+  if(!confirm('Delete "' + (c.name || "Untitled") + '" and all its districts and locales?')) return;
+  S.cities = S.cities.filter(function(x){ return x._uid !== c._uid; });
+  S.sel.city = S.cities.length ? S.cities[0]._uid : null;
+  S.sel.loc = null;
+  refresh();
+});
+
+/* ============================================================
+   City form — write-through, like the main Forge
+   ============================================================ */
+function cityFormHTML(c){
+  var out = "";
+  out += '<div class="group"><p class="eyebrow">Identity &amp; art</p><div class="grid">' +
+    fld("name","Name","text","", c.name, "Ardenfell") +
+    fld("slug","Slug","text","", c.slug, "ardenfell") +
+    '<div class="f wide"><label>Map art URL</label>' +
+      '<input data-k="image" value="' + esc(c.image) + '" placeholder="https://static1.squarespace.com/..." spellcheck="false" autocomplete="off">' +
+      '<p class="hint">Upload the city art to Squarespace and paste its URL. The placement map below draws this image; the widget draws it too unless its own CONFIG overrides.</p></div>' +
+    fld("w","Art width px","number","sm", c.w, "3508") +
+    fld("h","Art height px","number","sm", c.h, "4961") +
+    '</div></div>';
+
+  out += '<div class="group"><p class="eyebrow">Districts — each neighborhood once, with its product page</p>' +
+    '<div id="c_distRows">' + (c.districts||[]).map(distRowHTML).join("") + '</div>' +
+    '<div class="row"><button class="btn ghost sm" id="c_btnAddDist">Add district</button></div>' +
+    '<p class="hint">Every locale in a district inherits its link. Paste the full URL of the product page where this neighborhood&rsquo;s write-up can be bought. Leave it blank until the product exists and those locales show &ldquo;Write-up pending&rdquo;.</p></div>';
+
+  out += '<div class="group"><p class="eyebrow">Locales — the pins</p>' +
+    '<div class="loc-strip" id="c_locStrip"></div>' +
+    '<div id="c_locForm"></div>' +
+    '<div class="row"><button class="btn ghost sm" id="c_btnAddLoc">Add locale</button>' +
+    '<button class="btn danger sm" id="c_btnDelLoc">Delete selected</button></div></div>';
+
+  out += '<div class="group"><p class="eyebrow">Placement</p>' +
+    '<div class="pick-wrap">' +
+      '<div class="pick-bar">' +
+        '<button class="mode is-on" id="c_modePlace" type="button">Place selected</button>' +
+        '<button class="mode" id="c_modeAdd" type="button">Add on click</button>' +
+        '<span class="pick-note">Wheel zooms &middot; drag pans &middot; click a pin to select it</span>' +
+      '</div>' +
+      '<canvas id="c_pickCanvas"></canvas>' +
+      '<div class="pick-msg" id="c_pickMsg"></div>' +
+    '</div></div>';
+  return out;
+}
+function fld(k,label,type,cls,val,ph){
+  return '<div class="f ' + cls + '"><label>' + label + '</label>' +
+    '<input data-k="' + k + '" type="' + type + '" value="' + esc(val == null ? "" : val) + '"' +
+    ' placeholder="' + esc(ph||"") + '" spellcheck="false" autocomplete="off"></div>';
+}
+function distRowHTML(d){
+  return '<div class="dist-row" data-uid="' + d._uid + '">' +
+    '<div class="f"><label>Name</label><input data-dk="name" value="' + esc(d.name) + '" placeholder="Glasswork Hollow" autocomplete="off"></div>' +
+    '<div class="f"><label>Slug</label><input data-dk="slug" value="' + esc(d.slug) + '" placeholder="glasswork-hollow" spellcheck="false" autocomplete="off"></div>' +
+    '<div class="f linkf"><label>Product link</label><input data-dk="link" value="' + esc(d.link) + '" placeholder="https://www.calamitypunkpublishing.com/store/..." spellcheck="false" autocomplete="off"></div>' +
+    '<button class="x-btn" data-del title="Remove district">&times;</button></div>';
+}
+
+var LOC_TYPES = ["", "District", "Landmark", "Tavern", "Market", "Workshop", "Temple", "Street", "Gate", "Guild Hall", "Residence", "Ruin"];
+function locFormHTML(c, p){
+  if(!p) return '<p class="hint" style="margin-bottom:10px">No locale selected. Pick a chip above, add one, or use &ldquo;Add on click&rdquo; on the map below.</p>';
+  var distOpts = '<option value="">— none —</option>' + (c.districts||[]).map(function(d){
+    return '<option value="' + esc(d.slug) + '"' + (p.district === d.slug ? ' selected' : '') + '>' +
+      esc(d.name || d.slug) + '</option>';
+  }).join("");
+  return '<div class="grid">' +
+    fld("name","Name","text","", p.name, "The Glassworks") +
+    fld("slug","Slug","text","", p.slug, "the-glassworks") +
+    '<div class="f"><label>District</label><select data-k="district">' + distOpts + '</select></div>' +
+    '<div class="f"><label>Type</label><select data-k="locType">' + LOC_TYPES.map(function(t){
+      return '<option value="' + t + '"' + ((p.locType||"") === t ? ' selected' : '') + '>' + (t || "—") + '</option>';
+    }).join("") + '</select></div>' +
+    fld("x","X px","number","sm", p.x, "") +
+    fld("y","Y px","number","sm", p.y, "") +
+    '<div class="f wide"><label>Snippet</label>' +
+      '<textarea data-k="flavor" placeholder="One or two sentences. Inline &lt;b&gt;bold&lt;/b&gt; is allowed.">' + esc(p.flavor) + '</textarea></div>' +
+    '<div class="f wide"><label>Link override (optional)</label>' +
+      '<input data-k="link" value="' + esc(p.link) + '" placeholder="Usually blank — the district link covers it" spellcheck="false" autocomplete="off">' +
+      '<p class="hint">Most specific wins: this override, else the district&rsquo;s product link, else the pending stub.</p></div>' +
+    '</div>';
+}
+function renderLocStrip(c){
+  var host = $("locStrip"); if(!host) return;
+  var pois = c.pois || [];
+  host.innerHTML = pois.length ? pois.map(function(p){
+    var noxy = (p.x == null || p.y == null);
+    return '<button class="chip' + (p._uid === S.sel.loc ? ' is-on' : '') + (noxy ? ' no-xy' : '') +
+      '" data-uid="' + p._uid + '" title="' + (noxy ? "Not placed yet" : "x " + p.x + " · y " + p.y) + '">' +
+      esc(p.name || "Unnamed") + '</button>';
+  }).join("") : '<p class="hint" style="margin:0">None yet.</p>';
+}
+
+function setNum(o,k,v){
+  if(v === "" || v == null){ delete o[k]; return; }
+  var n = Number(v); if(isNaN(n)){ delete o[k]; return; }
+  o[k] = n;
+}
+
+function renderCityEdit(){
+  var host = $("cityEdit");
+  var c = curCity();
+  if(!c){
+    host.innerHTML = '<p class="empty" style="padding:24px 6px">Select a city on the left, or add one.</p>';
+    return;
+  }
+  host.innerHTML = cityFormHTML(c);
+  renderLocStrip(c);
+  $("locForm").innerHTML = locFormHTML(c, curLoc());
+  initPicker(c);
+}
+
+/* Bound ONCE at startup. The edit column's element persists across
+   renders, so per-render addEventListener would stack duplicate
+   handlers — every click would fire once per render since load. All
+   handlers resolve curCity() at event time instead of closing over it. */
+function bindEditCol(){
+  var host = $("cityEdit");
+
+  host.addEventListener("input", function(e){
+    var c = curCity(); if(!c) return;
+    var t = e.target;
+
+    /* district rows */
+    var row = t.closest(".dist-row");
+    if(row && t.hasAttribute("data-dk")){
+      var d = byUid(c.districts, Number(row.getAttribute("data-uid")));
+      if(!d) return;
+      var dk = t.getAttribute("data-dk");
+      if(dk === "name"){
+        d.name = t.value;
+        if(d._auto !== false){
+          d.slug = slugify(t.value);
+          var se = row.querySelector('input[data-dk="slug"]');
+          if(se) se.value = d.slug;
+        }
+      } else if(dk === "slug"){
+        d.slug = t.value; d._auto = false;
+      } else { d[dk] = t.value; }
+      renderLocStrip(c);
+      var lf = $("locForm"); if(lf && dk !== "link") lf.innerHTML = locFormHTML(c, curLoc());
+      persist(); pickDraw();
+      return;
+    }
+
+    if(!t.hasAttribute("data-k")) return;
+    var k = t.getAttribute("data-k");
+
+    /* locale form */
+    if(t.closest("#c_locForm")){
+      var p = curLoc(); if(!p) return;
+      if(k === "name"){
+        p.name = t.value;
+        if(p._auto !== false){
+          p.slug = slugify(t.value);
+          var pse = host.querySelector('#c_locForm input[data-k="slug"]');
+          if(pse) pse.value = p.slug;
+        }
+        renderLocStrip(c);
+      }
+      else if(k === "slug"){ p.slug = t.value; p._auto = false; }
+      else if(k === "x" || k === "y"){ setNum(p, k, t.value); renderLocStrip(c); }
+      else if(k === "district" || k === "locType"){ if(t.value) p[k] = t.value; else delete p[k]; }
+      else { if(t.value) p[k] = t.value; else delete p[k]; }
+      persist(); pickDraw();
+      return;
+    }
+
+    /* city identity */
+    if(k === "name"){
+      c.name = t.value;
+      if(c._auto !== false){
+        c.slug = slugify(t.value);
+        var cse = host.querySelector('.group input[data-k="slug"]');
+        if(cse) cse.value = c.slug;
+      }
+      renderCityList();
+    }
+    else if(k === "slug"){ c.slug = t.value; c._auto = false; renderCityList(); }
+    else if(k === "w" || k === "h"){ setNum(c, k, t.value); pickResize(); }
+    else if(k === "image"){ c.image = t.value; pickLoadImage(c); }
+    persist();
+  });
+
+  host.addEventListener("click", function(e){
+    var c = curCity(); if(!c) return;
+    var del = e.target.closest("[data-del]");
+    if(del){
+      var row = del.closest(".dist-row");
+      var uid = Number(row.getAttribute("data-uid"));
+      var d = byUid(c.districts, uid);
+      var used = (c.pois||[]).filter(function(p){ return d && p.district === d.slug; }).length;
+      if(used && !confirm(used + " locale" + (used===1?"":"s") + " point at this district. Remove it anyway? (They keep the slug and gather under \u201cElsewhere\u201d.)")) return;
+      c.districts = c.districts.filter(function(x){ return x._uid !== uid; });
+      renderCityEdit(); persist();
+      return;
+    }
+    if(e.target.id === "c_btnAddDist"){
+      c.districts = c.districts || [];
+      c.districts.push(stamp({ name:"", slug:"", link:"", _auto:true }));
+      renderCityEdit(); persist();
+      var rows = ROOT.querySelectorAll("#c_distRows .dist-row");
+      var last = rows[rows.length-1];
+      if(last){ var inp = last.querySelector('input[data-dk="name"]'); if(inp) inp.focus(); }
+      return;
+    }
+    if(e.target.id === "c_btnAddLoc"){
+      addLocale(c, null, null);
+      return;
+    }
+    if(e.target.id === "c_btnDelLoc"){
+      var p = curLoc(); if(!p) return;
+      if(!confirm('Delete locale "' + (p.name || "Unnamed") + '"?')) return;
+      c.pois = c.pois.filter(function(x){ return x._uid !== p._uid; });
+      S.sel.loc = c.pois.length ? c.pois[c.pois.length-1]._uid : null;
+      renderLocStrip(c);
+      $("locForm").innerHTML = locFormHTML(c, curLoc());
+      persist(); pickDraw();
+      return;
+    }
+    var chip = e.target.closest(".chip");
+    if(chip){
+      S.sel.loc = Number(chip.getAttribute("data-uid"));
+      renderLocStrip(c);
+      $("locForm").innerHTML = locFormHTML(c, curLoc());
+      pickDraw();
+      return;
+    }
+    if(e.target.id === "c_modePlace" || e.target.id === "c_modeAdd"){
+      pick.mode = e.target.id === "c_modeAdd" ? "add" : "place";
+      $("modePlace").classList.toggle("is-on", pick.mode === "place");
+      $("modeAdd").classList.toggle("is-on", pick.mode === "add");
+      return;
+    }
+  });
+}
+
+function addLocale(c, x, y){
+  c.pois = c.pois || [];
+  var p = stamp({ name:"", slug:"", flavor:"", link:"", _auto:true });
+  if(x != null && y != null){ p.x = Math.round(x); p.y = Math.round(y); }
+  if(S.sel.loc != null){
+    var prev = byUid(c.pois, S.sel.loc);
+    if(prev && prev.district) p.district = prev.district;   /* bulk passes stay in one district */
+  }
+  c.pois.push(p);
+  S.sel.loc = p._uid;
+  renderLocStrip(c);
+  $("locForm").innerHTML = locFormHTML(c, curLoc());
+  persist(); pickDraw();
+  var inp = ROOT.querySelector('#c_locForm input[data-k="name"]');
+  if(inp) inp.focus();
+}
+
+/* ============================================================
+   Placement picker — canvas, wheel zoom, drag pan
+   ============================================================ */
+var pick = { c:null, ctx:null, img:null, imgOk:false, imgFor:"",
+  k:1, panX:0, panY:0, drag:null, moved:false, mode:"place", hover:null };
+
+function pickCity(){ return curCity(); }
+function pickDims(){
+  var c = pickCity();
+  var W = c && c.w ? c.w : (pick.imgOk ? pick.img.naturalWidth : 0);
+  var H = c && c.h ? c.h : (pick.imgOk ? pick.img.naturalHeight : 0);
+  return { W:W, H:H };
+}
+function pickBase(){
+  var d = pickDims();
+  if(!d.W || !d.H || !pick.c) return 0;
+  return Math.min(pick.c.width / d.W, pick.c.height / d.H);
+}
+function toScreen(x, y){
+  var d = pickDims(), s = pickBase() * pick.k;
+  return { x: (x - d.W/2) * s + pick.c.width/2 + pick.panX,
+           y: (y - d.H/2) * s + pick.c.height/2 + pick.panY };
+}
+function toImage(sx, sy){
+  var d = pickDims(), s = pickBase() * pick.k;
+  return { x: (sx - pick.c.width/2 - pick.panX) / s + d.W/2,
+           y: (sy - pick.c.height/2 - pick.panY) / s + d.H/2 };
+}
+function pickLoadImage(c){
+  var msg = $("pickMsg");
+  pick.imgOk = false; pick.img = null; pick.imgFor = c.image || "";
+  if(!c.image){
+    if(msg) msg.textContent = "Paste the map art URL above and the placement map appears here. You can still type coordinates by hand.";
+    pickDraw(); return;
+  }
+  if(msg) msg.textContent = "Loading the art\u2026";
+  var im = new Image();
+  im.onload = function(){
+    if(pick.imgFor !== c.image) return;   /* URL changed while loading */
+    pick.img = im; pick.imgOk = true;
+    if(!c.w || !c.h){
+      c.w = im.naturalWidth; c.h = im.naturalHeight;
+      var wEl = ROOT.querySelector('#c_cityEdit input[data-k="w"]');
+      var hEl = ROOT.querySelector('#c_cityEdit input[data-k="h"]');
+      if(wEl) wEl.value = c.w; if(hEl) hEl.value = c.h;
+      persist();
+    }
+    if(msg) msg.textContent = "";
+    pick.k = 1; pick.panX = 0; pick.panY = 0;
+    pickDraw();
+  };
+  im.onerror = function(){
+    if(pick.imgFor !== c.image) return;
+    if(msg) msg.textContent = "That URL did not load as an image. Squarespace file URLs work; page URLs do not.";
+    pickDraw();
+  };
+  im.src = c.image;
+}
+function pickResize(){
+  if(!pick.c) return;
+  var box = pick.c.parentElement;
+  pick.c.width = box.clientWidth;
+  pick.c.height = 520;
+  pickDraw();
+}
+function pickDraw(){
+  if(!pick.ctx) return;
+  var ctx = pick.ctx, cw = pick.c.width, ch = pick.c.height;
+  ctx.clearRect(0,0,cw,ch);
+  ctx.fillStyle = "#0e0d0b"; ctx.fillRect(0,0,cw,ch);
+  var c = pickCity(); if(!c) return;
+  var d = pickDims(); if(!d.W || !d.H) return;
+  var s = pickBase() * pick.k;
+
+  if(pick.imgOk){
+    var tl = toScreen(0,0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(pick.img, tl.x, tl.y, d.W*s, d.H*s);
+  } else {
+    var tl2 = toScreen(0,0);
+    ctx.strokeStyle = "#37332b"; ctx.setLineDash([6,5]);
+    ctx.strokeRect(tl2.x, tl2.y, d.W*s, d.H*s);
+    ctx.setLineDash([]);
+  }
+
+  (c.pois||[]).forEach(function(p){
+    if(p.x == null || p.y == null) return;
+    var sc = toScreen(p.x, p.y);
+    if(sc.x < -20 || sc.y < -20 || sc.x > cw+20 || sc.y > ch+20) return;
+    var sel = p._uid === S.sel.loc;
+    var r = sel ? 7 : 5;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(sc.x - r + 2, sc.y - r + 2, r*2, r*2);        /* hard offset shadow */
+    ctx.fillStyle = sel ? "#e56a5f" : "#d0453c";
+    ctx.fillRect(sc.x - r, sc.y - r, r*2, r*2);
+    if(sel){
+      ctx.strokeStyle = "#f2ecdf"; ctx.lineWidth = 1.5;
+      ctx.strokeRect(sc.x - r - 2.5, sc.y - r - 2.5, r*2 + 5, r*2 + 5);
+    }
+  });
+
+  if(pick.hover){
+    var hp = pick.hover, hs = toScreen(hp.x, hp.y);
+    var label = hp.name || "Unnamed";
+    ctx.font = "600 11px Oswald, sans-serif";
+    var wpx = ctx.measureText(label.toUpperCase()).width + 16;
+    ctx.fillStyle = "#000"; ctx.fillRect(hs.x + 12, hs.y - 26, wpx, 20);
+    ctx.fillStyle = "#0e0d0b"; ctx.fillRect(hs.x + 10, hs.y - 28, wpx, 20);
+    ctx.strokeStyle = "#37332b"; ctx.strokeRect(hs.x + 10.5, hs.y - 27.5, wpx - 1, 19);
+    ctx.fillStyle = "#f2ecdf";
+    ctx.fillText(label.toUpperCase(), hs.x + 18, hs.y - 14);
+  }
+}
+function pinAt(sx, sy){
+  var c = pickCity(); if(!c) return null;
+  var best = null, bestD = 10;
+  (c.pois||[]).forEach(function(p){
+    if(p.x == null || p.y == null) return;
+    var sc = toScreen(p.x, p.y);
+    var dd = Math.max(Math.abs(sc.x - sx), Math.abs(sc.y - sy));
+    if(dd < bestD){ bestD = dd; best = p; }
+  });
+  return best;
+}
+function canvasPos(e){
+  var r = pick.c.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (pick.c.width / r.width),
+           y: (e.clientY - r.top) * (pick.c.height / r.height) };
+}
+function initPicker(c){
+  pick.c = $("pickCanvas");
+  if(!pick.c || !pick.c.getContext) return;
+  pick.ctx = pick.c.getContext("2d");
+  pick.k = 1; pick.panX = 0; pick.panY = 0; pick.hover = null;
+  pickResize();
+  pickLoadImage(c);
+
+  pick.c.onwheel = function(e){
+    e.preventDefault();
+    var pos = canvasPos(e);
+    var before = toImage(pos.x, pos.y);
+    pick.k = Math.min(12, Math.max(1, pick.k * (e.deltaY < 0 ? 1.18 : 1/1.18)));
+    var after = toScreen(before.x, before.y);
+    pick.panX += pos.x - after.x;
+    pick.panY += pos.y - after.y;
+    if(pick.k === 1){ pick.panX = 0; pick.panY = 0; }
+    pickDraw();
+  };
+  pick.c.onpointerdown = function(e){
+    pick.c.setPointerCapture(e.pointerId);
+    var pos = canvasPos(e);
+    pick.drag = { x: pos.x, y: pos.y, px: pick.panX, py: pick.panY };
+    pick.moved = false;
+  };
+  pick.c.onpointermove = function(e){
+    var pos = canvasPos(e);
+    if(pick.drag){
+      var dx = pos.x - pick.drag.x, dy = pos.y - pick.drag.y;
+      if(Math.abs(dx) > 3 || Math.abs(dy) > 3) pick.moved = true;
+      if(pick.moved){
+        pick.panX = pick.drag.px + dx;
+        pick.panY = pick.drag.py + dy;
+        pickDraw();
+      }
+      return;
+    }
+    var hov = pinAt(pos.x, pos.y);
+    if(hov !== pick.hover){ pick.hover = hov; pickDraw(); }
+    pick.c.style.cursor = hov ? "pointer" : "crosshair";
+  };
+  pick.c.onpointerup = function(e){
+    var wasDrag = pick.moved;
+    pick.drag = null;
+    if(wasDrag){ pick.moved = false; return; }
+
+    var cc = pickCity(); if(!cc) return;
+    var pos = canvasPos(e);
+    var hit = pinAt(pos.x, pos.y);
+    if(hit){
+      S.sel.loc = hit._uid;
+      renderLocStrip(cc);
+      $("locForm").innerHTML = locFormHTML(cc, curLoc());
+      pickDraw();
+      return;
+    }
+    var ip = toImage(pos.x, pos.y);
+    var d = pickDims();
+    if(ip.x < 0 || ip.y < 0 || ip.x > d.W || ip.y > d.H) return;
+
+    if(pick.mode === "add"){
+      addLocale(cc, ip.x, ip.y);
+    } else {
+      var p = curLoc();
+      if(!p){ $("pickMsg").textContent = "Select a locale chip first, or switch to \u201cAdd on click\u201d."; setTimeout(function(){ if($("pickMsg")) $("pickMsg").textContent = ""; }, 2500); return; }
+      p.x = Math.round(ip.x); p.y = Math.round(ip.y);
+      var xe = ROOT.querySelector('#c_locForm input[data-k="x"]');
+      var ye = ROOT.querySelector('#c_locForm input[data-k="y"]');
+      if(xe) xe.value = p.x; if(ye) ye.value = p.y;
+      renderLocStrip(cc);
+      persist(); pickDraw();
+    }
+  };
+}
+window.addEventListener("resize", pickResize);
+
+/* ============================================================
+   Serializer — hand-written-style JS, readable diffs
+   ============================================================ */
+function q_(s){
+  return '"' + String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"')
+    .replace(/\n/g,"\\n") + '"';
+}
+function has(o,k){
+  var v = o[k];
+  return v != null && v !== "" && !(typeof v === "number" && isNaN(v));
+}
+function districtLine(d){
+  var bits = ["name: " + q_(d.name || "Untitled")];
+  if(has(d,"slug")) bits.push("slug: " + q_(d.slug));
+  if(has(d,"link")) bits.push("link: " + q_(d.link));
+  return "        { " + bits.join(", ") + " }";
+}
+function poiBlock(p){
+  var L = [];
+  var head = "name: " + q_(p.name || "Untitled");
+  if(has(p,"slug")) head += ", slug: " + q_(p.slug);
+  L.push(head);
+  var cls = [];
+  if(has(p,"district")) cls.push("district: " + q_(p.district));
+  if(has(p,"locType")) cls.push("locType: " + q_(p.locType));
+  if(cls.length) L.push(cls.join(", "));
+  var pos = [];
+  if(has(p,"x")) pos.push("x: " + p.x);
+  if(has(p,"y")) pos.push("y: " + p.y);
+  if(pos.length) L.push(pos.join(", "));
+  if(has(p,"flavor")) L.push("flavor: " + q_(p.flavor));
+  if(has(p,"link")) L.push("link: " + q_(p.link));
+  return "        { " + L.join(",\n          ") + " }";
+}
+function cityBlock(c){
+  var L = [];
+  var head = "name: " + q_(c.name || "Untitled");
+  if(has(c,"slug")) head += ", slug: " + q_(c.slug);
+  L.push(head);
+  if(has(c,"image")) L.push("image: " + q_(c.image));
+  var dim = [];
+  if(has(c,"w")) dim.push("w: " + c.w);
+  if(has(c,"h")) dim.push("h: " + c.h);
+  if(dim.length) L.push(dim.join(", "));
+  var ds = (c.districts||[]).filter(function(d){ return d.name || d.slug; });
+  if(ds.length) L.push("districts: [\n" + ds.map(districtLine).join(",\n") + "\n      ]");
+  var ps = (c.pois||[]).filter(function(p){ return p.name || p.slug; });
+  if(ps.length) L.push("pois: [\n" + ps.map(poiBlock).join(",\n\n") + "\n      ]");
+  else L.push("pois: []");
+  return "    { " + L.join(",\n      ") + " }";
+}
+function build(){
+  var out = "";
+  out += "/* ============================================================\n";
+  out += "   cealla-cities.js \u2014 city gazetteer data for the Cealla\n";
+  out += "   city map widgets: cities, districts, locales.\n";
+  out += "   Owned by the City Forge. The main Data Forge never touches\n";
+  out += "   this file, and this tool never touches cealla-data.js.\n";
+  out += "   If a page loads both files, load cealla-data.js FIRST.\n";
+  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla City Forge.\n";
+  out += "   ============================================================ */\n";
+  out += "window.CEALLA_DATA = window.CEALLA_DATA || {};\n";
+  out += "window.CEALLA_DATA.cities = [\n";
+  out += S.cities.map(cityBlock).join(",\n\n");
+  out += (S.cities.length ? "\n" : "") + "];\n";
+  return out;
+}
+
+/* ============================================================
+   Validation
+   ============================================================ */
+function validate(){
+  var out = [];
+  function add(sev, where, msg){ out.push({sev:sev, where:where, msg:msg}); }
+  var citySlugs = {};
+
+  S.cities.forEach(function(c){
+    var who = 'City "' + (c.name || "Untitled") + '"';
+    if(!c.name) add("error", "City", "A city has no name.");
+    if(c.slug){
+      var ck = c.slug.toLowerCase();
+      if(citySlugs[ck]) add("error", who, "Slug " + c.slug + " is already used by " + citySlugs[ck] + ".");
+      else citySlugs[ck] = c.name || "another city";
+      if(!/^[a-z0-9-]+$/.test(c.slug)) add("warn", who, "Slug has characters that will need escaping in a URL.");
+    } else add("error", who, "Has no slug. The widget finds its city by slug, so this city cannot be shown.");
+    if(!c.image) add("warn", who, "Has no map art URL. The widget shows pins on a dark void and the placement map cannot draw.");
+    var hasW = has(c,"w"), hasH = has(c,"h");
+    if(hasW !== hasH) add("error", who, "Has one art dimension but not the other; both are needed.");
+    if((c.pois||[]).some(function(p){ return has(p,"x") || has(p,"y"); }) && (!hasW || !hasH))
+      add("error", who, "Has placed locales but no art dimensions, so their coordinates cannot be interpreted.");
+
+    var dSlugs = {};
+    (c.districts||[]).forEach(function(d){
+      var dwho = who + ' district "' + (d.name || "Untitled") + '"';
+      if(!d.name) add("warn", dwho, "Has no name.");
+      if(!d.slug){ add("error", dwho, "Has no slug, so no locale can point at it."); return; }
+      var dk = d.slug.toLowerCase();
+      if(dSlugs[dk]) add("error", dwho, "Slug " + d.slug + " is already used by " + dSlugs[dk] + " in this city.");
+      else dSlugs[dk] = d.name || "another district";
+      if(!/^[a-z0-9-]+$/.test(d.slug)) add("warn", dwho, "Slug has characters that will need escaping in a URL.");
+      if(!d.link) add("warn", dwho, "Has no product link, so its locales show \u201cWrite-up pending\u201d. Fine until the product page exists.");
+      else if(/\s/.test(d.link)) add("error", dwho, "Product link contains whitespace and will break as a URL.");
+      else if(!/^(\/|https?:\/\/)/.test(d.link)) add("warn", dwho, "Product link does not start with / or https:// \u2014 it will resolve relative to whatever page the reader is on.");
+    });
+
+    var pSlugs = {};
+    (c.pois||[]).forEach(function(p){
+      var pwho = who + ' locale "' + (p.name || "Untitled") + '"';
+      if(!p.name) add("error", who, "A locale has no name.");
+      if(p.slug){
+        var pk = p.slug.toLowerCase();
+        if(pSlugs[pk]) add("error", pwho, "Slug " + p.slug + " is already used by " + pSlugs[pk] + " in this city.");
+        else pSlugs[pk] = p.name || "another locale";
+      } else add("warn", pwho, "No slug, so deep links (#slug) to this locale will not work.");
+      var hx = has(p,"x"), hy = has(p,"y");
+      if(hx !== hy) add("error", pwho, "Has an X or a Y but not both, so the map skips it.");
+      else if(hx && hasW && hasH && (p.x < 0 || p.y < 0 || p.x > c.w || p.y > c.h))
+        add("error", pwho, "Sits outside the " + c.w + " \u00d7 " + c.h + " art.");
+      else if(!hx) add("warn", pwho, "Not placed yet, so it renders in the legend but not on the map.");
+      if(p.district && !dSlugs[String(p.district).toLowerCase()])
+        add("warn", pwho, 'Points at district "' + p.district + '", which is not defined here. It gathers under \u201cElsewhere\u201d in the legend.');
+      if(!p.district && !p.link) add("warn", pwho, "Has no district and no link override, so it shows \u201cWrite-up pending\u201d.");
+      if(p.link && /\s/.test(p.link)) add("error", pwho, "Link override contains whitespace and will break as a URL.");
+    });
+  });
+
+  if(!S.cities.length) add("warn", "File", "No cities at all. The widgets will show their empty state.");
+  return out;
+}
+
+function renderOut(){
+  $("outCode").textContent = build();
+  var iss = validate(), host = $("issues");
+  if(!iss.length){ host.innerHTML = '<div class="ok">All checks passed</div>'; return; }
+  host.innerHTML = iss.map(function(i){
+    return '<div class="issue ' + (i.sev==="warn"?"warn":"") + '"><b>' + (i.sev==="warn"?"Check":"Fix") + '</b>' +
+      '<span><strong class="who">' + esc(i.where) + '</strong> \u2014 ' + esc(i.msg) + '</span></div>';
+  }).join("");
+}
+
+/* ============================================================
+   Export / import
+   ============================================================ */
+$("btnCopy").addEventListener("click", function(){
+  var txt = build();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ $("importNote").textContent = "Copied."; });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+    $("importNote").textContent = "Copied.";
+  }
+});
+$("btnDownload").addEventListener("click", function(){
+  var blob = new Blob([build()], { type:"text/javascript" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cealla-cities.js";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+});
+
+function adoptCities(arr, fromGitHub){
+  S.cities = arr.map(function(c){
+    c._auto = false;
+    c.districts = (Array.isArray(c.districts) ? c.districts : []).map(function(d){ d._auto = false; return stamp(d); });
+    c.pois = (Array.isArray(c.pois) ? c.pois : []).map(function(p){ p._auto = false; return stamp(p); });
+    return stamp(c);
+  });
+  S.sel.city = S.cities.length ? S.cities[0]._uid : null;
+  S.sel.loc = null;
+  if(!fromGitHub) lastSha = null;
+  refresh();
+}
+function importText(txt, fromGitHub){
+  var n = $("importNote");
+  txt = String(txt || "").trim();
+  if(!txt){ n.textContent = "Nothing to read \u2014 paste a file first."; return false; }
+  var cities = null;
+  try{
+    if(txt.charAt(0) === "[" || txt.charAt(0) === "{"){
+      var j = JSON.parse(txt);
+      cities = Array.isArray(j) ? j : (j && Array.isArray(j.cities) ? j.cities : null);
+    } else {
+      var w = {};
+      new Function("window", txt + "\n;return window;")(w);
+      if(Array.isArray(w.CEALLA_CITIES)) cities = w.CEALLA_CITIES;
+      else if(w.CEALLA_DATA && Array.isArray(w.CEALLA_DATA.cities)) cities = w.CEALLA_DATA.cities;
+    }
+  }catch(err){
+    n.textContent = "Could not read that: " + err.message;
+    return false;
+  }
+  if(!cities){
+    n.textContent = "That parsed, but no cities array came out of it.";
+    return false;
+  }
+  adoptCities(cities, fromGitHub);
+  var nd = 0, np = 0;
+  S.cities.forEach(function(c){ nd += (c.districts||[]).length; np += (c.pois||[]).length; });
+  n.textContent = "Loaded " + S.cities.length + " cit" + (S.cities.length===1?"y":"ies") +
+    ", " + nd + " districts, " + np + " locales.";
+  persist();
+  return true;
+}
+$("btnImport").addEventListener("click", function(){ importText($("importText").value); });
+$("btnImportFile").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ $("importText").value = r.result; importText(r.result); };
+  r.readAsText(f);
+  e.target.value = "";
+});
+$("btnClear").addEventListener("click", function(){
+  if(!confirm("Clear every city in this tool? Export first if you want to keep this draft.")) return;
+  S.cities = []; S.sel.city = null; S.sel.loc = null;
+  lastSha = null;
+  try{ localStorage.removeItem(DKEY); }catch(e){}
+  refresh();
+});
+
+/* ============================================================
+   Publish — GitHub Contents API, stale-draft guard
+   ============================================================ */
+var ghToken = "";           /* memory only, never persisted */
+var lastSha = null;         /* SHA we loaded from; the guard */
+var sandboxed = false;
+try{ sandboxed = window.self !== window.top && !/\.github\.io$/i.test(location.hostname); }catch(e){}
+
+$("ghToken").addEventListener("input", function(){ ghToken = this.value.trim(); });
+
+/* owner/repo auto-fill from the github.io URL this is served from */
+(function(){
+  var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+  if(m){
+    $("ghOwner").value = m[1];
+    var seg = location.pathname.split("/").filter(Boolean);
+    if(seg.length) $("ghRepo").value = seg[0];
+  }
+})();
+
+function logPub(t){
+  var el = $("pubLog");
+  el.innerHTML += "<div>" + t + "</div>";
+  el.scrollTop = el.scrollHeight;
+}
+function netHint(){
+  if(location.protocol === "file:")
+    return "Some browsers block requests from file:// pages. Host this file on GitHub Pages, or use Export and commit by hand.";
+  return "Check the network tab; the request to api.github.com never completed.";
+}
+function api(path, opts){
+  opts = opts || {};
+  var h = {
+    "Accept": "application/vnd.github+json",
+    "Authorization": "Bearer " + ghToken
+  };
+  if(opts.body) h["Content-Type"] = "application/json";
+  return fetch("https://api.github.com" + path, {
+    method: opts.method || "GET",
+    headers: h,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+}
+function whyFailed(r){
+  if(r.status === 401) return "401 \u2014 the token was rejected. Check it was copied whole and has not expired.";
+  if(r.status === 403) return "403 \u2014 the token is valid but lacks Contents write on this repository, or you hit a rate limit.";
+  if(r.status === 404) return "404 \u2014 no such repository or file, or the token cannot see it. Fine-grained tokens must list this repo explicitly.";
+  if(r.status === 409) return "409 \u2014 the file changed on GitHub since you loaded it.";
+  return r.status + " \u2014 unexpected response.";
+}
+function repoPath(){
+  var o = $("ghOwner").value.trim(), r = $("ghRepo").value.trim(), p = $("ghPath").value.trim();
+  if(!o || !r || !p){ logPub("Fill in owner, repository, and file path first."); return null; }
+  return "/repos/" + o + "/" + r + "/contents/" + p.replace(/^\/+/, "");
+}
+function ready(){
+  if(sandboxed){ logPub("Calls to GitHub are blocked in this embedded window. Open the hosted copy instead."); return false; }
+  if(!ghToken){ logPub("Paste an access token first."); return false; }
+  return true;
+}
+/* UTF-8-safe base64, both directions */
+function b64enc(s){
+  var bytes = new TextEncoder().encode(s), bin = "";
+  for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(s){
+  var bin = atob(String(s).replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+$("btnLoad").addEventListener("click", function(){
+  if(!ready()) return;
+  var path = repoPath(); if(!path) return;
+  var branch = $("ghBranch").value.trim() || "main";
+  logPub("Loading <b>" + esc($("ghPath").value.trim()) + "</b>\u2026");
+  api(path + "?ref=" + encodeURIComponent(branch))
+    .then(function(r){
+      if(r.status === 404){
+        logPub("The file does not exist yet on this branch. First publish will create it.");
+        lastSha = "NEW";
+        return null;
+      }
+      if(!r.ok){ logPub(whyFailed(r)); return null; }
+      return r.json();
+    })
+    .then(function(j){
+      if(!j) return;
+      var txt = b64dec(j.content);
+      $("importText").value = txt;
+      if(importText(txt, true)){
+        lastSha = j.sha;
+        logPub("Loaded at <b>" + j.sha.slice(0,7) + "</b>. You are now editing on top of the published version.");
+      }
+    })
+    .catch(function(e){ logPub("The request never completed: " + esc(e.message)); logPub(netHint()); });
+});
+
+$("btnPublish").addEventListener("click", function(){
+  if(!ready()) return;
+  var path = repoPath(); if(!path) return;
+  var branch = $("ghBranch").value.trim() || "main";
+
+  var errs = validate().filter(function(i){ return i.sev !== "warn"; });
+  if(errs.length && !confirm(errs.length + " validation error" + (errs.length===1?"":"s") + " outstanding. Publish anyway?")) return;
+
+  if(lastSha == null &&
+     !confirm("You never loaded the live file this session, so publishing may overwrite content you have not seen. Continue?")) return;
+
+  logPub("Checking the remote version\u2026");
+  api(path + "?ref=" + encodeURIComponent(branch))
+    .then(function(r){
+      if(r.status === 404) return { sha: null, missing: true };
+      if(!r.ok) throw new Error(whyFailed(r));
+      return r.json();
+    })
+    .then(function(j){
+      var remoteSha = j && j.sha ? j.sha : null;
+      if(lastSha && lastSha !== "NEW" && remoteSha && remoteSha !== lastSha &&
+         !confirm("The file on GitHub has moved on since you loaded it (" + lastSha.slice(0,7) + " \u2192 " + remoteSha.slice(0,7) + "). Overwrite the newer version?"))
+        throw new Error("Publish cancelled.");
+      var body = {
+        message: "Update cealla-cities.js via the City Forge",
+        content: b64enc(build()),
+        branch: branch
+      };
+      if(remoteSha) body.sha = remoteSha;
+      logPub("Publishing\u2026");
+      return api(path, { method: "PUT", body: body });
+    })
+    .then(function(r){
+      if(!r.ok){ logPub(whyFailed(r)); return null; }
+      return r.json();
+    })
+    .then(function(j){
+      if(!j) return;
+      lastSha = j.content.sha;
+      logPub("Published at <b>" + j.content.sha.slice(0,7) + "</b>. Pages takes a minute or two to serve it; hard-refresh the data file URL to confirm.");
+    })
+    .catch(function(e){ logPub(esc(e.message)); });
+});
+
+/* ============================================================
+   Tabs + init
+   ============================================================ */
+$("tabs").addEventListener("click", function(e){
+  var b = e.target.closest(".tab"); if(!b) return;
+  var t = b.getAttribute("data-tab");
+  ROOT.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("is-on", x === b); });
+  ROOT.querySelectorAll(".pane").forEach(function(x){ x.classList.toggle("is-on", x.id === "c_pane-" + t); });
+  if(t === "out") renderOut();
+  if(t === "city") pickResize();
+});
+
+function refresh(){
+  renderCityList();
+  renderCityEdit();
+  persist();
+}
+
+restoreDraft();
+bindEditCol();
+if(S.cities.length && S.sel.city == null) S.sel.city = S.cities[0]._uid;
+refresh();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+
+/* ---------- top tabs ---------- */
+var TOP_KEY = "cealla-forge-top";
+function show(t){
+  if(!$("forge-" + t)) t = "data";
+  document.querySelectorAll(".top-tab").forEach(function(b){ b.classList.toggle("is-on", b.getAttribute("data-top") === t); });
+  document.querySelectorAll(".forge").forEach(function(f){ f.classList.toggle("is-on", f.id === "forge-" + t); });
+  try{ localStorage.setItem(TOP_KEY, t); }catch(e){}
+  /* canvases size themselves on resize; they measured 0 while hidden */
+  window.dispatchEvent(new Event("resize"));
+}
+$("topTabs").addEventListener("click", function(e){
+  var b = e.target.closest(".top-tab"); if(b) show(b.getAttribute("data-top"));
+});
+var start = (location.hash || "").replace("#", "");
+if(!start){ try{ start = localStorage.getItem(TOP_KEY) || ""; }catch(e){} }
+show(start || "data");
+
+/* ---------- counts on the top tabs ---------- */
+function mirrorCount(from, to){
+  var a = $(from), b = $(to); if(!a || !b) return;
+  var copy = function(){ b.textContent = a.textContent; };
+  copy(); new MutationObserver(copy).observe(a, { childList:true, characterData:true, subtree:true });
+}
+mirrorCount("c_cCity", "topCities");
+
+/* ---------- one GitHub connection for both forges ----------
+   The Data Forge fields are the visible ones; the City Forge reads
+   its own (hidden) copies, so keep those in step. */
+var PAIRS = [["d_ghOwner","c_ghOwner"],["d_ghRepo","c_ghRepo"],["d_ghBranch","c_ghBranch"],["d_ghToken","c_ghToken"]];
+function sync(){
+  PAIRS.forEach(function(p){
+    var a = $(p[0]), b = $(p[1]); if(!a || !b) return;
+    if(b.value !== a.value){ b.value = a.value; b.dispatchEvent(new Event("input", { bubbles:true })); }
+  });
+}
+PAIRS.forEach(function(p){ var a = $(p[0]); if(a) a.addEventListener("input", sync); });
+["c_btnLoad","c_btnPublish"].forEach(function(id){ var b = $(id); if(b) b.addEventListener("click", sync, true); });
+sync(); setTimeout(sync, 400); setTimeout(sync, 1500);
+})();
+</script>
+</body>
+</html>

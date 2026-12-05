@@ -1,0 +1,483 @@
+/* ==========================================================
+   CEALLA — UNIFIED APP STYLES  ·  "Gazette" edition
+   Matches The Ceallan Gazette: cream paper, black ink, an ochre
+   accent, Bebas Neue headlines, Courier New body, hairline rules
+   and square corners. Everything is scoped under .cea.
+
+   Load order on the page:
+     1. this file
+     2. cealla-brand.css (optional — its overrides win)
+
+   Bebas Neue is loaded by the Squarespace site itself; the stack
+   falls back to other condensed faces if it is ever missing.
+   ========================================================== */
+
+.cea {
+  /* ---- tokens: change these and every view follows ---- */
+  --paper:     #eae3d7;   /* site background */
+  --paper-2:   #e1d8c8;   /* panels, stat boxes */
+  --paper-3:   #d6cbb6;   /* hover */
+  --ink:       #191517;   /* site text + header bar */
+  --ink-2:     #3b3436;
+  --ink-dim:   #6e6562;
+  --rule:      #191517;
+  --rule-soft: rgba(25,21,23,.22);
+  --ochre:     #896d1f;   /* site accent (kickers, newsletter heading) */
+  --ochre-2:   #a8892f;
+  --red:       #b3261e;   /* printer's red: city locale pins */
+  --red-2:     #d03a2a;
+  --on-ink:    #eae3d7;
+
+  --head: "Bebas Neue", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --mono: "Courier New", Courier, monospace;
+  /* kept for cealla-brand.css and older overrides */
+  --disp: var(--mono); --disp2: var(--head); --body: var(--mono);
+
+  /* height when NOT in full-page mode */
+  --cea-h: clamp(620px, 88vh, 1100px);
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: var(--cea-h);
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  text-align: left;
+}
+.cea *, .cea *::before, .cea *::after { box-sizing: border-box; }
+.cea b, .cea strong { font-weight: 700; }
+
+/* full-page mode: break out of the Squarespace content column */
+.cea.is-full {
+  width: 100vw; max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: var(--cea-full-h, 100vh);
+  border-left: 0; border-right: 0; border-top: 0;
+}
+
+/* small reusable "kicker" — the site's DEV-TALK · ENTRY 013 line */
+.cea-kicker, .cea-eyebrow {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 400;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ochre);
+}
+
+/* ==========================================================
+   MASTHEAD + TABS
+   ========================================================== */
+.cea-head {
+  display: flex; align-items: center; gap: 22px;
+  min-height: 56px; padding: 0 16px 0 20px;
+  background: var(--paper);
+  border-bottom: 3px double var(--rule);
+}
+.cea-title { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+.cea-title b {
+  font-family: var(--head); font-size: 30px; font-weight: 400; line-height: 1;
+  letter-spacing: .02em; text-transform: uppercase; color: var(--ink);
+  white-space: nowrap;
+}
+.cea-title span {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ochre); white-space: nowrap;
+}
+.cea-tabs { display: flex; gap: 2px; margin-left: 6px; align-self: stretch; }
+.cea .cea-tab {
+  background: none; border: 0; border-radius: 0; cursor: pointer; margin: 0;
+  color: var(--ink); font-family: var(--mono); font-size: 14px; font-weight: 400;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1;
+  padding: 0 12px; position: relative;
+  transition: background .12s ease, color .12s ease;
+}
+.cea .cea-tab:hover, .cea .cea-tab:focus-visible { background: var(--paper-2); outline: none; }
+.cea .cea-tab.is-on { background: var(--ink); color: var(--on-ink); }
+.cea-tab sup { font-size: 10px; margin-left: 3px; color: var(--ochre); }
+.cea .cea-tab.is-on sup { color: var(--ochre-2); }
+.cea-head-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.cea-head-count {
+  white-space: nowrap; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
+}
+.cea-head-count em { font-style: normal; font-weight: 700; color: var(--ink); }
+.cea .cea-btn {
+  display: inline-flex; align-items: center; gap: 9px; flex: none; margin: 0;
+  background: var(--paper); cursor: pointer; border-radius: 0;
+  border: 1px solid var(--ink); color: var(--ink);
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; padding: 7px 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .08s ease, box-shadow .08s ease, background .12s ease;
+}
+.cea .cea-btn:hover, .cea .cea-btn:focus-visible { background: var(--paper-2); outline: none; }
+.cea .cea-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.cea-btn svg { transition: transform .3s cubic-bezier(.4,0,.2,1); }
+.cea-btn[hidden] { display: none; }
+
+/* ==========================================================
+   VIEWS
+   ========================================================== */
+.cea-views { position: relative; min-height: 0; }
+.cea-view { position: absolute; inset: 0; display: none; min-height: 0; }
+.cea-view.is-on { display: block; }
+
+/* ==========================================================
+   MAP VIEW
+   ========================================================== */
+.cea-mapview {
+  display: none; height: 100%;
+  grid-template-columns: 1fr 310px;
+  transition: grid-template-columns .3s cubic-bezier(.4,0,.2,1);
+}
+.cea-view.is-on .cea-mapview { display: grid; }
+.cea-mapview.is-collapsed { grid-template-columns: 1fr 0px; }
+.cea.map-collapsed .cea-paneltab svg { transform: rotate(180deg); }
+
+.cea-canvas { position: relative; min-width: 0; background: var(--paper-2); }
+.cea-map { position: absolute; inset: 0; background: var(--paper-2); }
+.cea .leaflet-container { background: var(--paper-2); font-family: var(--mono); outline: none; }
+.cea .leaflet-interactive { transition: filter .15s ease; }
+.cea .leaflet-interactive:hover { filter: drop-shadow(0 0 4px rgba(137,109,31,.9)); }
+.cea .cea-lit { filter: drop-shadow(0 0 2px rgba(137,109,31,.55)); }
+.cea .cea-lit:hover { filter: drop-shadow(0 0 6px rgba(137,109,31,1)); }
+
+/* zoom buttons as little printed boxes */
+.cea .leaflet-bar { border: 1px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+.cea .leaflet-bar a {
+  background: var(--paper) !important; color: var(--ink) !important;
+  border-radius: 0 !important; border-bottom-color: var(--ink) !important;
+  font-family: var(--mono); font-weight: 700;
+}
+.cea .leaflet-bar a:hover { background: var(--paper-3) !important; }
+
+.cea-beacon i {
+  position: absolute; left: -12px; top: -12px; width: 24px; height: 24px;
+  border: 2px solid var(--ochre); border-radius: 50%;
+  animation: cea-ping 2.8s cubic-bezier(.2,.6,.3,1) infinite;
+}
+.cea-beacon.is-town i { animation-duration: 3.6s; border-color: var(--ink); border-width: 1.5px; }
+@keyframes cea-ping {
+  0%   { transform: scale(.4); opacity: .95; }
+  75%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.cea-nomap {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-dim); font-family: var(--mono); font-size: 12px;
+  letter-spacing: .14em; text-transform: uppercase; text-align: center; padding: 20px;
+}
+
+/* side panel — a newspaper sidebar column */
+.cea-panel {
+  background: var(--paper); border-left: 1px solid var(--rule);
+  min-width: 0; min-height: 0; overflow: hidden;
+}
+.cea-mapview.is-collapsed .cea-panel { border-left-width: 0; }
+.cea-panel-inner { width: 310px; height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.cea-panel-head { padding: 18px 18px 14px; border-bottom: 1px solid var(--rule); }
+.cea-eyebrow { margin: 0 0 8px; }
+.cea-bigcount {
+  font-family: var(--head); font-size: 46px; font-weight: 400;
+  line-height: .9; margin: 0; color: var(--ink); letter-spacing: .01em;
+}
+.cea-bigcount em { font-style: normal; color: var(--ochre); }
+.cea-bigcount small {
+  display: block; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); margin-top: 8px;
+}
+.cea-bar { height: 4px; background: var(--paper-3); margin-top: 12px; border: 1px solid var(--ink); }
+.cea-bar i { display: block; height: 100%; background: var(--ochre); }
+.cea-scroll { overflow-y: auto; flex: 1; min-height: 0; }
+.cea-group { padding: 14px 18px; border-bottom: 1px solid var(--rule-soft); }
+.cea .cea-hit {
+  display: block; width: 100%; text-align: left; border-radius: 0; margin: 0;
+  background: none; border: 0; border-bottom: 1px solid var(--rule-soft);
+  padding: 9px 2px; cursor: pointer; color: var(--ink);
+  font-family: var(--head); font-size: 22px; line-height: 1; letter-spacing: .01em;
+  transition: background .12s ease;
+}
+.cea .cea-hit:hover, .cea .cea-hit:focus-visible { background: var(--paper-2); outline: none; }
+.cea-hit u {
+  display: block; text-decoration: none; font-family: var(--mono);
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ochre); margin-top: 4px;
+}
+.cea-key { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }
+.cea-key i { width: 12px; height: 12px; flex: none; }
+.cea-key.is-quiet i { border: 1px solid var(--rule-soft); }
+.cea-key.is-lit i { background: rgba(137,109,31,.2); border: 2px solid var(--ochre); }
+.cea-toggle {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink); padding: 5px 0;
+}
+.cea-toggle input { accent-color: var(--ink); width: 14px; height: 14px; margin: 0; }
+.cea-empty-note { font-size: 13px; color: var(--ink-dim); font-style: italic; margin: 0; }
+
+/* ---- popup: a clipped news item with a hard shadow ---- */
+.cea .leaflet-popup-content-wrapper {
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 0;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.cea .leaflet-popup-content { margin: 0; width: 330px !important; line-height: 1.5; }
+.cea .leaflet-popup-tip { background: var(--paper); border: 1px solid var(--ink); box-shadow: none; }
+.cea .leaflet-popup-close-button { color: var(--ink) !important; font-size: 22px; padding: 6px 8px 0 0 !important; }
+.cea .leaflet-popup-close-button:hover { color: var(--ochre) !important; }
+.cea-pop { padding: 14px 16px 16px; max-height: 52vh; overflow-y: auto; }
+.cea-pop-meta {
+  display: flex; justify-content: space-between; gap: 10px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ochre);
+  border-bottom: 1px solid var(--rule); padding-bottom: 7px;
+}
+.cea-pop h4 {
+  font-family: var(--head); font-weight: 400; font-size: 34px; line-height: 1;
+  margin: 12px 0 0; color: var(--ink); text-transform: uppercase;
+}
+.cea-pop p { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.cea-locked {
+  margin-top: 14px; padding: 9px 12px; text-align: center;
+  border: 1px dashed var(--ink); color: var(--ink-dim);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+}
+
+/* ==========================================================
+   INDEX VIEWS (environments + adversaries share all of this)
+   ========================================================== */
+.cea-ix { position: relative; height: 100%; overflow-y: auto; background: var(--paper); }
+.cea-ix-inner { max-width: 920px; margin: 0 auto; padding: 26px 24px 60px; }
+.cea-ix-head { border-bottom: 3px double var(--rule); padding-bottom: 14px; text-align: center; }
+.cea .cea-ix-head h2 {
+  font-family: var(--head); font-weight: 400; font-size: 64px; line-height: .95;
+  letter-spacing: -.01em; text-transform: uppercase; margin: 0; color: var(--ink);
+}
+.cea-ix-head p {
+  margin: 8px 0 0; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--ochre);
+}
+.cea-controls { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.cea .cea-search {
+  box-sizing: border-box !important; display: block; width: 100%; max-width: 100%; margin: 0;
+  padding: 10px 12px; font-family: var(--mono); font-size: 15px;
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 0; outline: none; box-shadow: none;
+}
+.cea .cea-search.is-slim { padding: 8px 10px; font-size: 13px; margin-top: 14px; }
+.cea .cea-search:focus { background: #f2ece2; box-shadow: 3px 3px 0 var(--ink); }
+.cea .cea-search::placeholder { color: var(--ink-dim); }
+.cea-filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cea-filter-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+  margin-right: 4px; min-width: 44px;
+}
+.cea .cea-chip {
+  font-family: var(--mono); font-size: 12px; font-weight: 400;
+  letter-spacing: .06em; text-transform: uppercase; margin: 0; line-height: 1.2;
+  padding: 5px 10px; border-radius: 0; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+  transition: background .12s ease, color .12s ease;
+}
+.cea .cea-chip:hover { background: var(--paper-2); }
+.cea .cea-chip.is-on { background: var(--ink); color: var(--on-ink); }
+.cea-count {
+  margin-left: auto; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim);
+}
+
+/* the list reads like a column of headlines separated by rules */
+.cea-list { margin-top: 18px; display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.cea-empty {
+  padding: 40px 0; text-align: center; color: var(--ink-dim);
+  font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+}
+.cea-item { border-bottom: 1px solid var(--rule); background: transparent; }
+.cea-item[hidden] { display: none; }
+.cea-item.is-open { background: transparent; }
+.cea-item.is-flash { animation: cea-flash 1.4s ease-out 1; }
+@keyframes cea-flash { 0% { background: rgba(137,109,31,.28); } 100% { background: transparent; } }
+.cea .cea-row {
+  width: 100%; display: flex; align-items: center; gap: 10px; margin: 0;
+  padding: 12px 4px; background: none; border: 0; border-radius: 0; cursor: pointer;
+  color: var(--ink); text-align: left; font-family: inherit;
+}
+.cea .cea-row:hover { background: var(--paper-2); }
+.cea-row-name {
+  font-family: var(--head); font-weight: 400; font-size: 30px; line-height: 1;
+  letter-spacing: .005em; text-transform: uppercase; flex: 1; min-width: 0;
+}
+.cea-badge {
+  font-family: var(--mono); font-size: 11px; font-weight: 400;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 0; white-space: nowrap;
+  background: transparent; border: 1px solid var(--ink); color: var(--ink);
+}
+.cea-badge.tier { background: var(--ink); color: var(--on-ink); }
+.cea-badge.type { color: var(--ochre); border-color: var(--ochre); }
+.cea-chev {
+  width: 9px; height: 9px; flex: none; margin: -4px 4px 0 4px;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg); transition: transform .18s ease;
+}
+.cea-item.is-open .cea-chev { transform: rotate(225deg); margin-top: 4px; }
+.cea-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .22s ease; }
+.cea-item.is-open .cea-body { grid-template-rows: 1fr; }
+.cea-body-inner { overflow: hidden; }
+.cea-block-wrap { padding: 2px 4px 22px; }
+
+/* ==========================================================
+   DAGGERHEART STAT BLOCK — set like a boxed sidebar in print
+   ========================================================== */
+.cea-dh-title {
+  font-family: var(--head); font-weight: 400; font-size: 40px; line-height: .95;
+  text-transform: uppercase; color: var(--ink); margin: 10px 0 0;
+  padding-bottom: 6px; border-bottom: 2px solid var(--ink);
+}
+.cea-pop .cea-dh-title { font-size: 34px; margin-top: 10px; }
+.cea-dh-tier {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ochre); margin-top: 7px;
+}
+.cea .cea-dh-flavor { margin: 8px 0 0; font-size: 14px; font-style: italic; color: var(--ink-2); line-height: 1.5; }
+.cea-dh-line {
+  margin-top: 10px; padding: 7px 0;
+  border-top: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft);
+  font-size: 14px; color: var(--ink); line-height: 1.5;
+}
+.cea-dh-line b, .cea-dh-box b, .cea-dh-feat b { color: var(--ink); }
+.cea-stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 12px; border: 1px solid var(--ink); }
+.cea-stat {
+  flex: 1 1 auto; min-width: 72px; text-align: center; padding: 6px 8px 7px;
+  background: var(--paper-2);
+}
+.cea-stat + .cea-stat { border-left: 1px solid var(--ink); }
+.cea-stat span {
+  display: block; font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim);
+}
+.cea-stat b { display: block; margin-top: 2px; font-family: var(--head); font-size: 30px; font-weight: 400; line-height: 1; color: var(--ink); }
+.cea-dh-box {
+  margin-top: 10px; border: 1px solid var(--ink); border-left: 4px solid var(--ink);
+  background: var(--paper-2); border-radius: 0; box-shadow: 4px 4px 0 var(--ink);
+}
+.cea-dh-box > div { padding: 7px 11px; font-size: 14px; color: var(--ink); line-height: 1.5; }
+.cea-dh-box > div + div { border-top: 1px solid var(--rule-soft); }
+.cea-dh-feats {
+  font-family: var(--head); font-weight: 400; font-size: 26px; line-height: 1;
+  text-transform: uppercase; color: var(--ink); margin: 18px 0 0;
+  padding-bottom: 4px; border-bottom: 1px solid var(--rule);
+}
+.cea .cea-dh-feat { margin: 9px 0 0; font-size: 14px; color: var(--ink); text-align: left; line-height: 1.55; }
+.cea-dh-ftype { color: var(--ochre); }
+.cea-pop .cea-dh-flavor, .cea-pop .cea-dh-line, .cea-pop .cea-dh-box > div, .cea-pop .cea-dh-feat { font-size: 13px; }
+.cea-pop .cea-dh-box { box-shadow: 3px 3px 0 var(--ink); }
+
+/* cross-links: underlined like the site's links */
+.cea a.cea-xref {
+  color: var(--ink); text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-thickness: 1px; cursor: pointer;
+}
+.cea a.cea-xref:hover { color: var(--ochre); }
+.cea-xref-list { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.cea-xref-list small { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; margin-left: 5px; }
+.cea-xref-list small a.cea-xref { color: var(--ochre); }
+
+/* action buttons: ink stamp + outlined twin */
+.cea-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.cea a.cea-go, .cea a.cea-ghost {
+  display: inline-block; padding: 9px 16px; border-radius: 0; text-decoration: none;
+  font-family: var(--mono); font-weight: 700; font-size: 13px;
+  letter-spacing: .08em; text-transform: uppercase; text-align: center;
+  border: 1px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .08s ease, box-shadow .08s ease, background .12s ease;
+}
+.cea a.cea-go { background: var(--ink); color: var(--on-ink); }
+.cea a.cea-go:hover { background: var(--ink-2); color: var(--on-ink); }
+.cea a.cea-ghost { background: var(--paper); color: var(--ink); }
+.cea a.cea-ghost:hover { background: var(--paper-2); color: var(--ink); }
+.cea a.cea-go:active, .cea a.cea-ghost:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.cea-pop .cea-actions { flex-direction: column; }
+.cea-pop .cea-actions a { padding: 9px 12px; }
+
+/* ==========================================================
+   CITY VIEW — locale pins, district legend, city-only embed
+   ========================================================== */
+.cea-pin {
+  width: 14px; height: 14px; background: var(--red);
+  border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+}
+.cea-pin:hover { transform: translate(-1px,-1px) scale(1.15); box-shadow: 3px 3px 0 var(--ink); background: var(--red-2); }
+.cea .cea-tip {
+  background: var(--paper) !important; color: var(--ink) !important;
+  border: 1px solid var(--ink) !important; border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+  font-family: var(--mono) !important; font-size: 12px !important; font-weight: 700 !important;
+  letter-spacing: .04em !important; text-transform: uppercase !important; padding: 4px 9px !important;
+}
+.cea .cea-tip::before { display: none !important; }
+
+.cea .cea-cityname { font-size: 44px; line-height: .9; }
+.cea .cea-cityname small { margin-top: 6px; }
+.cea-city-env { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+.cea-cityview .cea-panel-head select.cea-search { cursor: pointer; }
+.cea-cityview .cea-group { border-bottom: 0; padding-top: 4px; }
+.cea-district {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin: 16px 0 2px; padding-bottom: 4px; border-bottom: 2px solid var(--ink);
+  font-family: var(--head); font-size: 24px; line-height: 1; color: var(--ink); text-transform: uppercase;
+}
+.cea-district span { flex: 1 1 auto; }
+.cea-district a.cea-xref {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ochre);
+}
+.cea-cityview .cea-hit { font-family: var(--mono); font-size: 14px; font-weight: 700; line-height: 1.25; padding: 8px 2px; }
+.cea-cityview .cea-hit u { margin-top: 2px; }
+
+/* one-view embeds (e.g. a city page): no tab bar */
+.cea.is-single .cea-head { gap: 14px; }
+.cea.is-single-city { --cea-h: clamp(560px, 82vh, 980px); }
+@media (max-width: 900px) {
+  .cea.is-single .cea-head { flex-wrap: nowrap; }
+  .cea.is-single .cea-title span { display: inline; }
+  .cea .cea-cityname { font-size: 36px; }
+}
+@media (max-width: 480px) {
+  .cea.is-single .cea-title span { display: none; }
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+@media (max-width: 900px) {
+  .cea-head { flex-wrap: wrap; gap: 0 12px; padding: 0 10px 0 14px; }
+  .cea-title span, .cea-head-count { display: none; }
+  .cea-title { padding: 10px 0; }
+  .cea-title b { font-size: 26px; }
+  .cea-tabs { order: 3; width: 100%; margin: 0 -10px 0 -14px; width: calc(100% + 24px); border-top: 1px solid var(--rule); }
+  .cea .cea-tab { flex: 1; padding: 11px 4px; font-size: 12px; letter-spacing: .03em; }
+  .cea-mapview { grid-template-columns: 1fr; grid-template-rows: 1fr 50%;
+                 transition: grid-template-rows .3s cubic-bezier(.4,0,.2,1); }
+  .cea-mapview.is-collapsed { grid-template-columns: 1fr; grid-template-rows: 1fr 0px; }
+  .cea-panel { border-left: 0; border-top: 1px solid var(--rule); }
+  .cea-mapview.is-collapsed .cea-panel { border-top-width: 0; }
+  .cea-panel-inner { width: 100%; }
+  .cea-btn svg { transform: rotate(90deg); }
+  .cea.map-collapsed .cea-paneltab svg { transform: rotate(-90deg); }
+  .cea .leaflet-popup-content { width: 280px !important; }
+  .cea .cea-ix-head h2 { font-size: 46px; }
+  .cea-row-name { font-size: 24px; }
+}
+@media (max-width: 560px) {
+  .cea-ix-inner { padding: 18px 12px 40px; }
+  .cea-badge.kind { display: none; }
+  .cea-count { width: 100%; margin: 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cea *, .cea *::after { transition: none !important; animation: none !important; }
+}

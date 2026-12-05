@@ -1,0 +1,86 @@
+<!-- ============================================================
+     CEALLA — SQUARESPACE PASTES (as live on 2026-12-05)
+     These load the app from the OLD repo's GitHub Pages address:
+       https://hiraethian.github.io/cealla/
+     At switchover, replace that address with the new repo's
+     Pages address (or paste your new stubs if the mount changed).
+     ============================================================ -->
+
+
+<!-- ============================================================
+     PASTE 1 — Atlas page: Page Header Code Injection
+     Page settings (gear icon on the page) > Advanced >
+     Page Header Code Injection. Affects THIS page only.
+     Strips the section padding, the content-column width and the
+     footer so the app can fill the screen under the site header.
+     Written for Squarespace 7.1 (sections + Fluid Engine).
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Cinzel:wght@500;600;700&family=Karla:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://hiraethian.github.io/cealla/cealla-app.css">
+<!-- optional brand layer; must come after cealla-app.css -->
+<link rel="stylesheet" href="https://hiraethian.github.io/cealla/cealla-brand.css">
+
+<style>
+  /* the section holding the app: no padding, no min-height */
+  .page-section:has(#cealla-app) {
+    padding: 0 !important; min-height: 0 !important;
+  }
+  .page-section:has(#cealla-app) .content-wrapper,
+  .page-section:has(#cealla-app) .content {
+    padding: 0 !important; max-width: none !important; width: 100% !important;
+  }
+  /* Fluid Engine: let the code block span the whole grid, unclipped */
+  .page-section:has(#cealla-app) .fluid-engine { display: block !important; }
+  .page-section:has(#cealla-app) .fe-block,
+  .page-section:has(#cealla-app) .sqs-block,
+  .page-section:has(#cealla-app) .sqs-block-content {
+    padding: 0 !important; margin: 0 !important; height: auto !important;
+    overflow: visible !important;
+  }
+  /* any other sections on this page, and the footer, go away */
+  .page-section:not(:has(#cealla-app)) { display: none !important; }
+  footer.sections, #footer-sections { display: none !important; }
+  /* the app is 100vw; stop the scrollbar width causing a sideways scroll */
+  html, body { overflow-x: hidden; }
+</style>
+
+
+<!-- ============================================================
+     PASTE 2 — Atlas page: one Code Block (only thing on the page)
+     Leave "Display Source" off.
+
+     data-view      starting tab: map | env | adv
+     data-fullpage  "true" = fill the screen under the site header
+     data-offset    extra px to subtract if something else (an
+                    announcement bar, say) eats into the height
+     data-header    the element measured as the site header
+     ============================================================ -->
+<div id="cealla-app"
+     data-view="map"
+     data-fullpage="true"
+     data-offset="0"
+     data-header="header#header"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://hiraethian.github.io/cealla/cealla-data.js"></script>
+<script src="https://hiraethian.github.io/cealla/cealla-app.js"></script>
+
+
+<!-- ============================================================
+     PASTE 3 — a city page (e.g. /cities/ardenfell)
+     One Code Block wherever the city map should sit. No Code
+     Injection needed. Change data-city for another city — it must
+     match the city's slug in the Forge's city data.
+     ============================================================ -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://hiraethian.github.io/cealla/cealla-app.css">
+<link rel="stylesheet" href="https://hiraethian.github.io/cealla/cealla-brand.css">
+
+<div id="cealla-app" data-views="city" data-city="ardenfell" data-atlas="/atlas"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://hiraethian.github.io/cealla/cealla-data.js"></script>
+<script src="https://hiraethian.github.io/cealla/cealla-app.js"></script>
