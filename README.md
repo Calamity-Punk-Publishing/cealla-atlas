@@ -38,12 +38,15 @@ Open `http://localhost:8000/dev/` for the full Atlas, or
 
 ## Embedding on Squarespace
 
-The current pastes are in `docs/handoff/reference/embed-stubs.html`. The hidden test page pastes
+The code live on Squarespace since the 2026-12-05 switchover is in
+`docs/squarespace/live-pastes.html`. The pre-switchover pastes are kept in
+`docs/handoff/reference/embed-stubs.html` for rollback. The hidden test page pastes
 (new code from a pinned commit via jsDelivr, live data) are in
 `docs/squarespace/test-page-stubs.html`.
 
 ## More
 
+- [docs/PUBLISHING.md](docs/PUBLISHING.md): adding a publisher, everyday Forge use, how merge on publish works
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the app is put together and what must stay compatible
 - [CONTRIBUTING.md](CONTRIBUTING.md): branches, pull requests, testing
 - [docs/handoff/START_HERE.md](docs/handoff/START_HERE.md): the handoff plan and switchover checklist

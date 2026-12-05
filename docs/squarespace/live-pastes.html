@@ -1,0 +1,40 @@
+<!-- ============================================================
+     CEALLA ATLAS: WHAT IS LIVE ON SQUARESPACE (since 2026-12-05)
+     Everything loads from https://calamity-punk-publishing.github.io/cealla-atlas/
+     The app loads cealla-cities.js from the same folder as cealla-app.js.
+     Rollback: put https://hiraethian.github.io/cealla/ back in front of the
+     file names (see docs/handoff/reference/embed-stubs.html).
+     ============================================================ -->
+
+
+<!-- /atlas ("The World" in the Calamity Punks member area)
+     gear > Advanced > Page Header Code Injection: as in embed-stubs.html PASTE 1,
+     with these two stylesheet lines -->
+<link rel="stylesheet" href="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-app.css">
+<link rel="stylesheet" href="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-brand.css">
+
+<!-- /atlas: the page's one Code Block (HTML mode, Display Source off) -->
+<div id="cealla-app"
+     data-view="map"
+     data-fullpage="true"
+     data-offset="0"
+     data-header="header#header"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-data.js"></script>
+<script src="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-app.js"></script>
+
+
+<!-- Ardenfell page: its Code Block (no Code Injection) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-app.css">
+<link rel="stylesheet" href="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-brand.css">
+
+<div id="cealla-app" data-views="city" data-city="ardenfell" data-atlas="/atlas"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-data.js"></script>
+<script src="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-app.js"></script>
+
+<!-- A new city page: copy the Ardenfell block and change data-city to the
+     city's slug from the Forge's Cities side. -->
