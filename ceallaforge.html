@@ -753,7 +753,7 @@ var ENV_FIELDS = [
     { k:"difficulty", label:"Difficulty", type:"number", cls:"sm", num:true },
     { k:"adversaries", label:"Potential adversaries", type:"text", cls:"",
       ph:"Rust Hound, Ash Prophet", pick:"adv",
-      hint:"A plain list. Click a name below to add it." }
+      hint:"A plain list of names. Click a name below to add it. On publish, names that match an adversary are saved as its slug, so renaming an adversary won't break links." }
   ]},
   { g:"Map placement", fields:[
     { k:"col", label:"Column", type:"number", cls:"sm", num:true },
@@ -971,6 +971,51 @@ function has(o,k){
 }
 function pair(o,k,name){ return (name||k.split(".").pop()) + ": " + lit(getVal(o,k)); }
 
+/* Adversary references. In the editor they stay a readable comma list of
+   names ("Tiyruuks, Dire Wolves"). On publish each name that matches a
+   defined adversary is written as that adversary's slug, so a later rename
+   can't break the link; anything unmatched is kept as plain text. The app
+   resolves slugs first, then names, so both forms keep working. */
+function findAdv(ref){
+  var k = String(ref).trim().toLowerCase();
+  if(!k) return null;
+  var tries = [k, k.replace(/es$/,""), k.replace(/s$/,"")];
+  for(var t = 0; t < tries.length; t++){
+    for(var i = 0; i < S.adversaries.length; i++){
+      var a = S.adversaries[i];
+      if(t === 0 && a.slug && a.slug.toLowerCase() === k) return a;
+      if(a.name && a.name.toLowerCase() === tries[t]) return a;
+    }
+  }
+  return null;
+}
+function advRefList(v){
+  return (Array.isArray(v) ? v : String(v || "").split(/\s*[,;]\s*/))
+    .map(function(s){ return String(s).trim(); }).filter(Boolean);
+}
+function advRefsToSlugs(v){
+  return advRefList(v).map(function(n){
+    var a = findAdv(n);
+    return a ? (a.slug || a.name) : n;
+  });
+}
+function advRefsToNames(v){
+  return advRefList(v).map(function(n){
+    var a = findAdv(n);
+    return a && a.name ? a.name : n;
+  }).join(", ");
+}
+
+function renameAdvRefs(from, to){
+  var f = String(from).trim().toLowerCase();
+  S.entries.forEach(function(e){
+    if(!e.adversaries) return;
+    var list = advRefList(e.adversaries), hit = false;
+    list = list.map(function(n){ if(n.toLowerCase() === f){ hit = true; return to; } return n; });
+    if(hit) e.adversaries = list.join(", ");
+  });
+}
+
 function featLines(o, indent){
   var f = (o.features||[]).filter(function(x){ return x && (x.name || x.text); });
   if(!f.length) return null;
@@ -1007,7 +1052,7 @@ function entryBlock(o, kind){
     if(has(o,"impulses")) L.push(pair(o,"impulses"));
     var st = [];
     if(has(o,"difficulty")) st.push(pair(o,"difficulty"));
-    if(has(o,"adversaries")) st.push(pair(o,"adversaries"));
+    if(has(o,"adversaries")) st.push("adversaries: [" + advRefsToSlugs(o.adversaries).map(q_).join(", ") + "]");
     if(st.length) L.push(st.join(", "));
   } else {
     var c2 = [];
@@ -1325,7 +1370,10 @@ function newObj(which){
     if(k){
       var v = el.value;
       if(el.getAttribute("data-num")) v = v === "" ? "" : Number(v);
+      var prevName = obj.name;
       setVal(obj, k, v);
+      /* renaming an adversary renames it in every environment that lists it */
+      if(k === "name" && which === "adv" && prevName && v) renameAdvRefs(prevName, v);
       if(k === "name"){
         if(obj._auto !== false){
           obj.slug = slugify(v);
@@ -1461,6 +1509,10 @@ function adopt(d){
     if(e.hexes && !e.location) e.location = "Hexes " + e.hexes + ".";
     delete e.hexes;
     return stamp(e);
+  });
+  /* published files carry adversary slugs; the editor shows names */
+  S.entries.forEach(function(e){
+    if(e.adversaries != null && e.adversaries !== "") e.adversaries = advRefsToNames(e.adversaries);
   });
   S.sel.env = S.entries.length ? S.entries[0]._uid : null;
   S.sel.adv = S.adversaries.length ? S.adversaries[0]._uid : null;
