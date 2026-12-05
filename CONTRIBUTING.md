@@ -1,0 +1,32 @@
+# Contributing
+
+## Branches and pull requests
+
+- `main` is live: GitHub Pages serves it to the real site within about 10 minutes of a merge.
+- Work on a branch (`fix/…`, `feat/…`, `docs/…`) and open a pull request for every code or style
+  change. Squash-merge. Merged branches are deleted automatically.
+- Each pull request says what changed, why, and **how to test it** (local and, for anything
+  visible, on the hidden Squarespace test page).
+- The Forge's data publishes (`cealla-data.js`, `cealla-cities.js`) are the one exception: they go
+  straight to `main`. Don't edit those files by hand.
+
+## Testing a change
+
+1. **Locally.** `python3 -m http.server` in the repo root, then `http://localhost:8000/dev/` (and
+   `?city=ardenfell`). Check every tab, a deep link such as `#/adv/<slug>`, and the console.
+2. **Inside Squarespace.** On the hidden `atlas-test` page, swap the commit SHA in both pastes for
+   your branch's latest commit:
+   `https://cdn.jsdelivr.net/gh/Calamity-Punk-Publishing/cealla-atlas@<full-sha>/cealla-app.js`.
+   Pinning a full SHA avoids jsDelivr's branch cache.
+3. **Data format changes** also need the Forge updated in the same pull request, plus a
+   migration of the existing data, tested by loading the current live data into the Forge and
+   publishing to a scratch branch.
+
+## Code style (carried over from v1)
+
+- Plain browser JavaScript and CSS. No build step, no framework, no npm runtime dependencies.
+- Each script is one IIFE: `(function (W, D) { "use strict"; … })(window, document);`
+- One global namespace, `window.CEALLA`. Data on `window.CEALLA_DATA`.
+- All public CSS is scoped under `.cea` with `cea-` class prefixes.
+- Escape anything from data with `esc()` unless it is deliberately rich text.
+- Keep the compatibility rules in [ARCHITECTURE.md](ARCHITECTURE.md#contracts-from-start_here-do-not-break).
