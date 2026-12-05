@@ -26,10 +26,11 @@
    and can be shared — opening the page with one jumps straight there.
    ?view=env  or  ?view=adv/slug  does the same, for URL redirects.
 
-   Data: reads cealla-data.js exactly as the Cealla Data Forge writes
-   it. An environment's  adversaries  stays a comma-separated string of
-   names (slugs also work); each one that matches an adversary becomes
-   a link. Map settings live in CONFIG below, not in the data file,
+   Data: reads cealla-data.js exactly as the Cealla Forge writes it.
+   An environment's  adversaries  is a list of adversary slugs (the
+   Forge writes this since the switch to slugs); older files with a
+   comma-separated string of names still work. Each entry that matches
+   an adversary becomes a link. Map settings live in CONFIG below, not in the data file,
    because the Data Forge rewrites that file whole on every publish.
 
    Namespace: window.CEALLA  (core, blocks, router, views)
