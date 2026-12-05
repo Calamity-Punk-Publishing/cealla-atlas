@@ -8,7 +8,7 @@
 - Each pull request says what changed, why, and **how to test it** (local and, for anything
   visible, on the hidden Squarespace test page).
 - The Forge's data publishes (`cealla-data.js`, `cealla-cities.js`) are the one exception: they go
-  straight to `main`. Don't edit those files by hand.
+  straight to `main` (see [docs/PUBLISHING.md](docs/PUBLISHING.md)). Don't edit those files by hand.
 
 ## Testing a change
 

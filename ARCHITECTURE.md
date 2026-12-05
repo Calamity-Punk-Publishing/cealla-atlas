@@ -15,9 +15,11 @@ this started from is `docs/handoff/reference/how-v1-works.md`.
                                                    mounts into <div id="cealla-app">
 ```
 
-1. Michael edits content in the Forge and publishes. The Forge rewrites the whole data file and
-   commits it with a fine-grained token kept in the browser. A stale-draft guard compares the
-   file's SHA with the one he loaded and refuses to overwrite a newer version.
+1. A publisher edits content in the Forge and publishes. Each publisher has their own
+   fine-grained token, kept in their browser. The Forge rewrites the whole data file, but if
+   someone else published since this draft was loaded it first does a three-way merge, entry by
+   entry, and asks only about entries both people changed (`window.CeallaMerge`; see
+   [docs/PUBLISHING.md](docs/PUBLISHING.md)).
 2. GitHub Pages serves `main` from the repo root.
 3. On page load `cealla-app.js` normalises the data, builds lookups and cross-references, and
    logs problems as `[Cealla]` console warnings.
@@ -54,8 +56,8 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
 ## Known fragile spots (v1 review)
 
 - **Feature text is raw HTML.** `blocks.features` inserts `name`, `type` and `text` unescaped so
-  inline `<b>` works. Any HTML typed in the Forge runs on the site. Michael is the only author,
-  but an allow-list sanitiser (`b`, `i`, `em`, `strong`, `br`) would be safer. The data also has
+  inline `<b>` works. Any HTML typed in the Forge runs on the site. Only trusted publishers can
+  write, but an allow-list sanitiser (`b`, `i`, `em`, `strong`, `br`) would be safer. The data also has
   mismatched tags such as `<b>…</B>`.
 - **Adversary references are free text** ("Tiyruuks, Dire Wolves") matched by name and plural
   guessing. A rename silently breaks a link. The app already accepts slug arrays.
