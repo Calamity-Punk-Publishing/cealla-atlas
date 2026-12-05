@@ -1,0 +1,60 @@
+# How changes are made (the review loop)
+
+Every change to this repo, and every change to the Atlas pages on Squarespace, goes through the
+same loop. The project lead decides and reviews; Claude writes the code and explains it.
+
+**The goal:** for every change, the lead can explain what they were trying to accomplish and why,
+and can quote, in their own words, how they were thinking at the time. Those words live in the
+lead's own review on each PR.
+
+## Two halves of every PR
+
+- **The PR description**, written by Claude from the [template](../.github/pull_request_template.md).
+- **Your review**, your own answers to the review questions, posted under your name.
+
+### What a good PR description has
+
+- **What changed:** plain language. What is different, and where (repo, live site, Forge).
+- **What this teaches:** the idea behind the change and which part of the system it touches.
+- **Review questions:** 2 or 3, each one understandable on its own by someone who wasn't in the
+  conversation. Each names the file or behaviour it's about and why it matters.
+- **How to test:** numbered steps anyone could follow, and what you should see if it works.
+
+Clear and easy to follow comes before short. Small changes get one teaching line and one question.
+
+## The loop
+
+1. **Ask.** Describe what you want in the project thread. Plain language is fine.
+2. **Claude opens the PR** with the four sections above filled in.
+3. **Claude posts the review questions** in the thread.
+4. **You answer in your own words:** your goal, each question, what you saw when you tested, and
+   your decision (Approved or Changes requested). Ask anything along the way.
+5. **Claude fixes anything you asked for,** then puts your answers, unedited, in a box ready to
+   paste, with the **Files changed** link.
+6. **You post it on GitHub:** **Review changes** (top right) → **Comment** → paste →
+   **Submit review**. It's now on the record under your name.
+   - Why **Comment** and not **Approve**: GitHub doesn't let you approve a PR opened under your
+     own account, and Claude's PRs are opened as you. Your decision line stands in for it.
+7. **You merge:** **Conversation** tab → **Squash and merge** → **Confirm** (or say "merge" in
+   the thread). Claude never merges without your go-ahead.
+8. **Decisions get logged** in [DECISIONS.md](DECISIONS.md), with your own words.
+
+**What stays private:** the conversation in the thread is never copied onto a PR. The only words of
+yours on GitHub are the ones you paste yourself. Claude session links stay in your own files.
+
+## Squarespace changes
+
+Claude says exactly which page and which lines will change, waits for your yes, makes the change,
+checks the page, and records the new code in `docs/squarespace/live-pastes.html` in a PR, which
+goes through the same loop.
+
+## What's exempt
+
+Content publishing from the Forge (`cealla-data.js`, `cealla-cities.js`) goes straight to `main`
+so writers aren't slowed down. See [PUBLISHING.md](PUBLISHING.md) and decision D2.
+
+## Protecting `main`
+
+A ruleset on `main` requires a pull request for every change, and blocks force pushes and
+deletion. The **Forge publishers** team is on its bypass list so Forge publishing keeps working.
+Setup steps: see decision D8.
