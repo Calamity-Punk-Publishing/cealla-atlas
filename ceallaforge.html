@@ -611,7 +611,7 @@ body{overflow:hidden}
         </div>
         <div class="group">
         <p class="eyebrow">Publish</p>
-        <p class="hint" style="margin-bottom:14px">Publishing replaces the whole file rather than merging into it. If you are on a different browser or machine than last time, load the live file before you edit.</p>
+        <p class="hint" style="margin-bottom:14px">Load the live file before you start. If someone else publishes while you work, Publish merges their changes with yours entry by entry, and asks only when you both changed the same entry.</p>
         <div class="row">
           <button class="btn ghost" id="d_btnTest">Test the connection</button>
           <button class="btn ghost" id="d_btnPull">Load the live file</button>
@@ -635,7 +635,7 @@ body{overflow:hidden}
       <button class="btn ghost" id="c_btnLoad">Load the live file</button>
       <button class="btn" id="c_btnPublish">Publish</button>
     </div>
-    <p class="hint" style="margin:12px 0 6px">Always load before editing. The stale-draft guard compares against the version you loaded and warns before overwriting anything newer.</p>
+    <p class="hint" style="margin:12px 0 6px">Always load before editing. If someone else publishes while you work, Publish merges their changes with yours city by city, and asks only when you both changed the same city.</p>
     <div class="log" id="c_pubLog"></div>
   </div>
       </div>
@@ -643,6 +643,99 @@ body{overflow:hidden}
   </div>
 </div>
 
+<script>
+/* ============================================================
+   CeallaMerge — "merge on publish", shared by both Forges.
+   Three versions of a list of records:
+     base   = the published file this draft started from
+     mine   = this draft
+     theirs = the file on GitHub now (someone published since)
+   Records are matched by key (their slug). For each one:
+     unchanged on one side  -> take the other side's version
+     same change both sides -> take it once
+     changed on both sides  -> a conflict: the person picks
+   "Changed" is judged on the exact text the Forge would publish,
+   so editor-only details never count as a change.
+   ============================================================ */
+window.CeallaMerge = (function(){
+  "use strict";
+  function index(list, keyOf){
+    var m = {}, order = [];
+    (list || []).forEach(function(r){
+      var k = keyOf(r); if(!k) return;
+      if(!(k in m)) order.push(k);
+      m[k] = r;
+    });
+    return { m: m, order: order };
+  }
+  function merge3(base, mine, theirs, keyOf, canonOf){
+    var B = index(base, keyOf), M = index(mine, keyOf), T = index(theirs, keyOf);
+    var keys = T.order.slice();
+    M.order.forEach(function(k){ if(!(k in T.m)) keys.push(k); });
+    var slots = [], conflicts = [], took = { theirs: 0, mine: 0 };
+    keys.forEach(function(k){
+      var b = B.m[k], m = M.m[k], t = T.m[k];
+      var cb = b ? canonOf(b) : null, cm = m ? canonOf(m) : null, ct = t ? canonOf(t) : null;
+      if(cm === ct){ if(m) slots.push({ rec: m }); return; }
+      if(cm === cb){ if(t) slots.push({ rec: t }); took.theirs++; return; }
+      if(ct === cb){ if(m) slots.push({ rec: m }); took.mine++; return; }
+      var c = { key: k, base: b || null, mine: m || null, theirs: t || null };
+      conflicts.push(c); slots.push({ conflict: c });
+    });
+    return { slots: slots, conflicts: conflicts, took: took };
+  }
+  function nameOf(c){
+    var r = c.mine || c.theirs || c.base || {};
+    return r.name || c.key;
+  }
+  /* changed top-level fields between two records, for the prompt */
+  function fieldsDiffer(a, b){
+    a = a || {}; b = b || {};
+    var ks = {}, out = [];
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){ if(k.charAt(0) !== "_") ks[k] = 1; });
+    Object.keys(ks).forEach(function(k){
+      if(JSON.stringify(a[k] == null ? "" : a[k]) !== JSON.stringify(b[k] == null ? "" : b[k])) out.push(k);
+    });
+    return out;
+  }
+  /* ask about each conflict; true = keep mine */
+  function resolve(conflicts, label){
+    conflicts.forEach(function(c){
+      var what;
+      if(!c.mine) what = "You deleted it; they edited it.";
+      else if(!c.theirs) what = "You edited it; they deleted it.";
+      else {
+        var f = fieldsDiffer(c.mine, c.theirs);
+        what = "You both edited it" + (f.length ? " (different: " + f.join(", ") + ")" : "") + ".";
+      }
+      c.keepMine = confirm("Both of you changed " + label + " “" + nameOf(c) + "”.\n\n" + what +
+        "\n\nOK = keep YOUR version" + (c.mine ? "" : " (deleted)") +
+        "\nCancel = keep THEIR version" + (c.theirs ? "" : " (deleted)"));
+    });
+  }
+  function finish(res){
+    var out = [];
+    res.slots.forEach(function(s){
+      if(s.rec) out.push(s.rec);
+      else { var r = s.conflict.keepMine ? s.conflict.mine : s.conflict.theirs; if(r) out.push(r); }
+    });
+    return out;
+  }
+  /* one scalar setting: base / mine / theirs */
+  function scalar(b, m, t){
+    b = b == null ? "" : b; m = m == null ? "" : m; t = t == null ? "" : t;
+    if(m === t || t === b) return m;
+    if(m === b) return t;
+    return m;
+  }
+  function summary(res){
+    function n(k, one, many){ return k + " " + (k === 1 ? one : many); }
+    return n(res.took.theirs, "change", "changes") + " from them, " + res.took.mine + " from you, " +
+           n(res.conflicts.length, "clash", "clashes") + " decided by you";
+  }
+  return { merge3: merge3, resolve: resolve, finish: finish, scalar: scalar, summary: summary };
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -718,7 +811,8 @@ function persist(){
     if(!store.ok){ note("Export to save"); return; }
     store.set(SKEY, JSON.stringify({
       config: S.config, map: S.map, entries: S.entries,
-      adversaries: S.adversaries, gh: gh   /* token is never written here */
+      adversaries: S.adversaries, gh: gh,  /* token is never written here */
+      base: baseText, baseSha: lastSha     /* what this draft started from, for merging */
     })).then(function(){
       var d = new Date();
       note("Draft kept " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"));
@@ -1519,18 +1613,20 @@ function adopt(d){
   bindAllSettings();
   refresh("env"); refresh("adv");
 }
+function parseDataText(txt){
+  txt = String(txt || "").trim();
+  if(txt.charAt(0) === "{") return JSON.parse(txt);
+  var w = {};
+  new Function("window", txt + "\n;return window;")(w);
+  return w.CEALLA_DATA;
+}
 function importText(txt, fromGitHub){
   var n = $("importNote");
   txt = String(txt || "").trim();
   if(!txt){ n.textContent = "Nothing to read — paste a file first."; return; }
   var d = null;
   try{
-    if(txt.charAt(0) === "{"){ d = JSON.parse(txt); }
-    else {
-      var w = {};
-      new Function("window", txt + "\n;return window;")(w);
-      d = w.CEALLA_DATA;
-    }
+    d = parseDataText(txt);
   }catch(err){
     n.textContent = "Could not read that: " + err.message;
     return;
@@ -1542,7 +1638,7 @@ function importText(txt, fromGitHub){
   adopt(d);
   n.textContent = "Loaded " + (d.entries||[]).length + " environments and " +
     (d.adversaries||[]).length + " adversaries.";
-  if(!fromGitHub) lastSha = null;   /* pasted text is not necessarily the published version */
+  if(!fromGitHub){ lastSha = null; baseText = null; }   /* pasted text is not necessarily the published version */
 }
 $("btnImport").addEventListener("click", function(){ importText($("importText").value); });
 $("btnImportFile").addEventListener("click", function(){ $("fileInput").click(); });
@@ -1765,12 +1861,11 @@ function putFile(content, sha, attempt){
              { method:"PUT", body:body })
     .then(function(r){
       if(r.ok) return r;
-      /* someone else committed between our read and our write — re-read once */
-      if((r.status === 409 || r.status === 422) && attempt < 2){
-        logPub("The file moved under us. Re-reading and trying again…");
-        return api("/repos/" + gh.owner + "/" + gh.repo + "/contents/" +
-                   encodeURIComponent(gh.path) + "?ref=" + encodeURIComponent(gh.branch))
-          .then(function(f){ return putFile(content, f.ok ? f.json.sha : null, attempt + 1); });
+      /* someone else committed between our read and our write: don't
+         overwrite them; the next Publish merges their change in */
+      if(r.status === 409 || r.status === 422){
+        logPub("Someone published at the same moment. Nothing was overwritten. Click Publish again and their changes will be merged with yours.");
+        return null;
       }
       logPub(explain(r));
       return null;
@@ -1781,6 +1876,9 @@ function putFile(content, sha, attempt){
    remote SHA has moved on means someone else committed in the meantime
    and their work is about to be overwritten. */
 var lastSha = null;
+/* The text of that version. It is the common starting point when two
+   people's changes are merged on publish. */
+var baseText = null;
 
 function pullFile(){
   if(!ghReady()) return;
@@ -1801,6 +1899,8 @@ function pullFile(){
     $("importText").value = txt;
     importText(txt, true);
     lastSha = f.json.sha;
+    baseText = txt;
+    persist();
     logPub("Loaded " + S.entries.length + " environments and " + S.adversaries.length +
            " adversaries at " + lastSha.slice(0,7) + ".");
     logPub("You are now editing on top of the published version.");
@@ -1815,6 +1915,45 @@ function netHint(){
   return "Check the connection and the repository fields, then try again.";
 }
 
+/* Merge the version on GitHub into this draft. Returns true when the
+   merged draft should be published, false to stop (the merge is kept
+   in the editor either way, so nothing is lost). */
+function mergeRemote(file, sha){
+  if(!baseText){
+    return confirm("The file on GitHub has changed since you loaded it, and this draft doesn't know which version it started from, so it can't merge.\n\n" +
+                   "Continuing overwrites the newer version. Cancel, then use \u201cLoad the live file\u201d and redo your edits.");
+  }
+  var theirsText, base, theirs;
+  try{
+    theirsText = unb64(file.content);
+    base = parseDataText(baseText);
+    theirs = parseDataText(theirsText);
+  }catch(e){
+    logPub("Couldn't read one of the versions to merge (" + e.message + "). Nothing was published.");
+    return false;
+  }
+  function keyOf(r){ return r && r.name ? String(r.slug || slugify(r.name)).toLowerCase() : null; }
+  var M = window.CeallaMerge;
+  var re = M.merge3(base.entries, S.entries, theirs.entries, keyOf, function(r){ return entryBlock(r, "env"); });
+  var ra = M.merge3(base.adversaries, S.adversaries, theirs.adversaries, keyOf, function(r){ return entryBlock(r, "adv"); });
+  M.resolve(ra.conflicts, "the adversary");
+  M.resolve(re.conflicts, "the environment");
+  adopt({
+    linkBase: M.scalar(base.linkBase, S.config.linkBase, theirs.linkBase),
+    mapPage:  M.scalar(base.mapPage,  S.config.mapPage,  theirs.mapPage),
+    entries: M.finish(re), adversaries: M.finish(ra)
+  });
+  lastSha = sha; baseText = theirsText; persist();
+  logPub("Merged. Environments: " + M.summary(re) + ". Adversaries: " + M.summary(ra) + ".");
+  if(!confirm("Merged their changes with yours.\n\nEnvironments: " + M.summary(re) + ".\nAdversaries: " + M.summary(ra) +
+              ".\n\nPublish the combined file now? Cancel keeps the merged draft here so you can check it first.")){
+    logPub("Not published yet. The merged draft is in the editor; click Publish when ready.");
+    return false;
+  }
+  return true;
+}
+
+var published = "";
 function publish(){
   if(!ghReady()) return;
   var bad = validate().filter(function(i){ return i.sev === "error"; });
@@ -1835,24 +1974,20 @@ function publish(){
           logPub("Stopped. Use \u201cLoad the live file\u201d first."); return null;
         }
       } else if(lastSha !== sha){
-        if(!confirm("The file on GitHub has changed since you loaded it (" +
-                    lastSha.slice(0,7) + " \u2192 " + sha.slice(0,7) + ").\n\n" +
-                    "A newer version was published from somewhere else. Continuing overwrites it.\n\n" +
-                    "Load the live file and redo your edits, or continue to overwrite.")) {
-          logPub("Stopped. Remote is at " + sha.slice(0,7) + ", you started from " + lastSha.slice(0,7) + ".");
-          return null;
-        }
+        logPub("Someone published since you loaded (" + lastSha.slice(0,7) + " \u2192 " + sha.slice(0,7) + "). Merging their changes with yours…");
+        if(!mergeRemote(f.json, sha)) return null;
       }
       logPub("Found the existing file. Committing an update…");
     }
     else if(f.status === 404){ logPub("No file there yet. Creating it…"); }
     else { logPub(explain(f)); return null; }
-    return putFile(build(), sha, 1);
+    published = build();
+    return putFile(published, sha, 1);
   })
   .then(function(r){
     if(!r || !r.ok) return;
     var c = r.json.commit || {};
-    if(r.json.content && r.json.content.sha) lastSha = r.json.content.sha;
+    if(r.json.content && r.json.content.sha){ lastSha = r.json.content.sha; baseText = published; persist(); }
     logPub("Committed as " + (c.sha ? c.sha.slice(0,7) : "?") + ".");
     logPub(S.entries.length + " environments, " + S.adversaries.length + " adversaries are now live-bound.");
     logPub("GitHub Pages rebuilds in about a minute, then caches for roughly ten.");
@@ -1936,6 +2071,7 @@ store.get(SKEY).then(function(raw){
     }
     adopt({ linkBase: d.config && d.config.linkBase, mapPage: d.config && d.config.mapPage,
             entries: d.entries, adversaries: d.adversaries });
+    if(d.base && d.baseSha){ baseText = d.base; lastSha = d.baseSha; }
   }catch(e){}
 });
 })();
@@ -1974,7 +2110,7 @@ function persist(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     try{
-      localStorage.setItem(DKEY, JSON.stringify({ cities: S.cities }));
+      localStorage.setItem(DKEY, JSON.stringify({ cities: S.cities, base: baseText, baseSha: lastSha }));
       var d = new Date();
       $("saveNote").textContent = "Draft kept " +
         String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
@@ -1994,6 +2130,7 @@ function restoreDraft(){
         return c;
       });
     }
+    if(d && d.base && d.baseSha){ baseText = d.base; lastSha = d.baseSha; }
   }catch(e){}
 }
 
@@ -2678,8 +2815,20 @@ function adoptCities(arr, fromGitHub){
   });
   S.sel.city = S.cities.length ? S.cities[0]._uid : null;
   S.sel.loc = null;
-  if(!fromGitHub) lastSha = null;
+  if(!fromGitHub){ lastSha = null; baseText = null; }
   refresh();
+}
+function parseCitiesText(txt){
+  txt = String(txt || "").trim();
+  if(txt.charAt(0) === "[" || txt.charAt(0) === "{"){
+    var j = JSON.parse(txt);
+    return Array.isArray(j) ? j : (j && Array.isArray(j.cities) ? j.cities : null);
+  }
+  var w = {};
+  new Function("window", txt + "\n;return window;")(w);
+  if(Array.isArray(w.CEALLA_CITIES)) return w.CEALLA_CITIES;
+  if(w.CEALLA_DATA && Array.isArray(w.CEALLA_DATA.cities)) return w.CEALLA_DATA.cities;
+  return null;
 }
 function importText(txt, fromGitHub){
   var n = $("importNote");
@@ -2687,15 +2836,7 @@ function importText(txt, fromGitHub){
   if(!txt){ n.textContent = "Nothing to read \u2014 paste a file first."; return false; }
   var cities = null;
   try{
-    if(txt.charAt(0) === "[" || txt.charAt(0) === "{"){
-      var j = JSON.parse(txt);
-      cities = Array.isArray(j) ? j : (j && Array.isArray(j.cities) ? j.cities : null);
-    } else {
-      var w = {};
-      new Function("window", txt + "\n;return window;")(w);
-      if(Array.isArray(w.CEALLA_CITIES)) cities = w.CEALLA_CITIES;
-      else if(w.CEALLA_DATA && Array.isArray(w.CEALLA_DATA.cities)) cities = w.CEALLA_DATA.cities;
-    }
+    cities = parseCitiesText(txt);
   }catch(err){
     n.textContent = "Could not read that: " + err.message;
     return false;
@@ -2724,7 +2865,7 @@ $("fileInput").addEventListener("change", function(e){
 $("btnClear").addEventListener("click", function(){
   if(!confirm("Clear every city in this tool? Export first if you want to keep this draft.")) return;
   S.cities = []; S.sel.city = null; S.sel.loc = null;
-  lastSha = null;
+  lastSha = null; baseText = null;
   try{ localStorage.removeItem(DKEY); }catch(e){}
   refresh();
 });
@@ -2734,6 +2875,7 @@ $("btnClear").addEventListener("click", function(){
    ============================================================ */
 var ghToken = "";           /* memory only, never persisted */
 var lastSha = null;         /* SHA we loaded from; the guard */
+var baseText = null;        /* text of that version, the starting point for a merge */
 var sandboxed = false;
 try{ sandboxed = window.self !== window.top && !/\.github\.io$/i.test(location.hostname); }catch(e){}
 
@@ -2822,11 +2964,38 @@ $("btnLoad").addEventListener("click", function(){
       $("importText").value = txt;
       if(importText(txt, true)){
         lastSha = j.sha;
+        baseText = txt;
+        persist();
         logPub("Loaded at <b>" + j.sha.slice(0,7) + "</b>. You are now editing on top of the published version.");
       }
     })
     .catch(function(e){ logPub("The request never completed: " + esc(e.message)); logPub(netHint()); });
 });
+
+var published = "";
+/* Merge the cities file on GitHub into this draft; see CeallaMerge. */
+function mergeCities(file, sha){
+  if(!baseText){
+    if(confirm("The file on GitHub has changed since you loaded it, and this draft doesn't know which version it started from, so it can't merge.\n\n" +
+               "Continuing overwrites the newer version. Cancel, then load the live file and redo your edits.")) return true;
+    throw new Error("Publish cancelled.");
+  }
+  var theirsText, base, theirs;
+  try{
+    theirsText = b64dec(file.content);
+    base = parseCitiesText(baseText) || [];
+    theirs = parseCitiesText(theirsText) || [];
+  }catch(e){ throw new Error("Couldn't read one of the versions to merge (" + e.message + "). Nothing was published."); }
+  function keyOf(c){ return c && c.name ? String(c.slug || slugify(c.name)).toLowerCase() : null; }
+  var M = window.CeallaMerge;
+  var rc = M.merge3(base, S.cities, theirs, keyOf, cityBlock);
+  M.resolve(rc.conflicts, "the city");
+  adoptCities(M.finish(rc), true);
+  lastSha = sha; baseText = theirsText; persist();
+  logPub("Merged. Cities: " + esc(M.summary(rc)) + ".");
+  return confirm("Merged their changes with yours.\n\nCities: " + M.summary(rc) +
+                 ".\n\nPublish the combined file now? Cancel keeps the merged draft here so you can check it first.");
+}
 
 $("btnPublish").addEventListener("click", function(){
   if(!ready()) return;
@@ -2848,12 +3017,14 @@ $("btnPublish").addEventListener("click", function(){
     })
     .then(function(j){
       var remoteSha = j && j.sha ? j.sha : null;
-      if(lastSha && lastSha !== "NEW" && remoteSha && remoteSha !== lastSha &&
-         !confirm("The file on GitHub has moved on since you loaded it (" + lastSha.slice(0,7) + " \u2192 " + remoteSha.slice(0,7) + "). Overwrite the newer version?"))
-        throw new Error("Publish cancelled.");
+      if(lastSha && lastSha !== "NEW" && remoteSha && remoteSha !== lastSha){
+        logPub("Someone published since you loaded (" + lastSha.slice(0,7) + " \u2192 " + remoteSha.slice(0,7) + "). Merging their changes with yours\u2026");
+        if(!mergeCities(j, remoteSha)) throw new Error("Not published yet. The merged draft is in the editor; click Publish when ready.");
+      }
+      published = build();
       var body = {
         message: "Update cealla-cities.js via the City Forge",
-        content: b64enc(build()),
+        content: b64enc(published),
         branch: branch
       };
       if(remoteSha) body.sha = remoteSha;
@@ -2861,12 +3032,18 @@ $("btnPublish").addEventListener("click", function(){
       return api(path, { method: "PUT", body: body });
     })
     .then(function(r){
+      if(r.status === 409 || r.status === 422){
+        logPub("Someone published at the same moment. Nothing was overwritten. Click Publish again and their changes will be merged with yours.");
+        return null;
+      }
       if(!r.ok){ logPub(whyFailed(r)); return null; }
       return r.json();
     })
     .then(function(j){
       if(!j) return;
       lastSha = j.content.sha;
+      baseText = published;
+      persist();
       logPub("Published at <b>" + j.content.sha.slice(0,7) + "</b>. Pages takes a minute or two to serve it; hard-refresh the data file URL to confirm.");
     })
     .catch(function(e){ logPub(esc(e.message)); });
