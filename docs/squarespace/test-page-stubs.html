@@ -1,0 +1,40 @@
+<!-- ============================================================
+     CEALLA ATLAS: HIDDEN TEST PAGE PASTES (Squarespace)
+     Loads the NEW app code from the new repo through jsDelivr,
+     pinned to one commit, with the LIVE data from the old site.
+     Replace ORG, REPO and COMMIT before pasting.
+       ORG    = the GitHub organization that owns the new repo
+       REPO   = the new repo's name (e.g. cealla-atlas)
+       COMMIT = the full commit SHA you want to test
+     ============================================================ -->
+
+
+<!-- PASTE A: test page > gear > Advanced > Page Header Code Injection -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-brand.css">
+<style>
+  .page-section:has(#cealla-app) { padding: 0 !important; min-height: 0 !important; }
+  .page-section:has(#cealla-app) .content-wrapper,
+  .page-section:has(#cealla-app) .content { padding: 0 !important; max-width: none !important; width: 100% !important; }
+  .page-section:has(#cealla-app) .fluid-engine { display: block !important; }
+  .page-section:has(#cealla-app) .fe-block,
+  .page-section:has(#cealla-app) .sqs-block,
+  .page-section:has(#cealla-app) .sqs-block-content { padding: 0 !important; margin: 0 !important; height: auto !important; overflow: visible !important; }
+  .page-section:not(:has(#cealla-app)) { display: none !important; }
+  footer.sections, #footer-sections { display: none !important; }
+  html, body { overflow-x: hidden; }
+</style>
+
+
+<!-- PASTE B: the test page's single Code Block ("Display Source" off) -->
+<div id="cealla-app"
+     data-view="map"
+     data-fullpage="true"
+     data-offset="0"
+     data-header="header#header"
+     data-cities="https://hiraethian.github.io/cealla/cealla-cities.js"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://hiraethian.github.io/cealla/cealla-data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-app.js"></script>
