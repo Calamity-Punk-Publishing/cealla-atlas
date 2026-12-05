@@ -2,11 +2,16 @@
 
 ## Branches and pull requests
 
+The review loop every change follows is in [docs/WORKFLOW.md](docs/WORKFLOW.md); record real
+choices in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 - `main` is live: GitHub Pages serves it to the real site within about 10 minutes of a merge.
 - Work on a branch (`fix/…`, `feat/…`, `docs/…`) and open a pull request for every code or style
   change. Squash-merge. Merged branches are deleted automatically.
 - Each pull request says what changed, why, and **how to test it** (local and, for anything
   visible, on the hidden Squarespace test page).
+- Commits Claude writes end with a `Co-Authored-By: Claude` line. Don't put Claude session links
+  in commits or pull requests; the project lead keeps those in their own files.
 - The Forge's data publishes (`cealla-data.js`, `cealla-cities.js`) are the one exception: they go
   straight to `main` (see [docs/PUBLISHING.md](docs/PUBLISHING.md)). Don't edit those files by hand.
 

@@ -46,6 +46,8 @@ The code live on Squarespace since the 2026-12-05 switchover is in
 
 ## More
 
+- [docs/WORKFLOW.md](docs/WORKFLOW.md): how every change is proposed, tested, reviewed and merged
+- [docs/DECISIONS.md](docs/DECISIONS.md): the decision log
 - [docs/PUBLISHING.md](docs/PUBLISHING.md): adding a publisher, everyday Forge use, how merge on publish works
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the app is put together and what must stay compatible
 - [CONTRIBUTING.md](CONTRIBUTING.md): branches, pull requests, testing
