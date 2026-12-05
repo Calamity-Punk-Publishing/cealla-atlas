@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Local test page for the Cealla Atlas.
+     From the repo root run:  python3 -m http.server
+     then open http://localhost:8000/dev/            (full Atlas)
+          or   http://localhost:8000/dev/?city=ardenfell   (city-only embed)
+     Uses the same load order as the Squarespace stubs, with relative paths. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cealla Atlas: local dev</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="../cealla-app.css">
+<link rel="stylesheet" href="../cealla-brand.css">
+<style>
+  body { margin: 0; background: #eae3d7; }
+  header#header { height: 60px; background: #191517; color: #eae3d7;
+    font: 20px "Courier New", monospace; display: flex; align-items: center; padding: 0 20px; }
+</style>
+</head>
+<body>
+<header id="header">Stand-in for the Squarespace site header</header>
+<div id="cealla-app" data-view="map" data-fullpage="true" data-offset="0" data-header="header#header"></div>
+<script>
+  // ?city=<slug> switches this page to the city-only embed used on /cities/<slug>
+  (function () {
+    var city = new URLSearchParams(location.search).get("city");
+    if (!city) return;
+    var el = document.getElementById("cealla-app");
+    ["data-view", "data-fullpage", "data-offset", "data-header"].forEach(function (a) { el.removeAttribute(a); });
+    el.setAttribute("data-views", "city");
+    el.setAttribute("data-city", city);
+    el.setAttribute("data-atlas", "/atlas");
+  })();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../cealla-data.js"></script>
+<script src="../cealla-app.js"></script>
+</body>
+</html>
