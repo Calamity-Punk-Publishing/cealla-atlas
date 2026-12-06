@@ -74,9 +74,9 @@ links. The app already read both forms, so no app change was needed.
 ## D7. Every change goes through the review loop (2026-12-05)
 
 **Decided:** all code and Squarespace changes follow [WORKFLOW.md](WORKFLOW.md). Claude writes
-the PR description (what changed, what this teaches, review questions, how to test). The lead
-answers the review questions in their own words and posts those answers as their review on
-GitHub. The thread conversation is never copied onto a PR. Merge only on the lead's
+the PR description (what changed, what this teaches, review, how to test). The lead confirms
+their quoted decisions and runs their checks, then posts that sign-off as their review on
+GitHub (review format updated by D10). The thread conversation is never copied onto a PR. Merge only on the lead's
 go-ahead.
 **Why:** the project lead is growing their technical skills and wants a visible record of real
 reviews, not changes that just appear.
@@ -108,3 +108,24 @@ them load fine. The first Forge publish after the merge is the migration: it rew
 without them.
 
 > In the lead's words: "Lets clean this up as much as we can. Make sure it continues to work smoothly, and that as of tomorrow when production starts again the tool, and it's connectivity to the repo is un interrupted."
+
+## D10. Reviews quote real decisions and checks, not new questions (2026-12-06)
+
+**Decided:** a PR's review section has two parts. **Decisions:** what the lead said when each
+choice came up during development, quoted word for word. **Checks:** concrete things the lead
+tests themselves. A choice that never came up is asked neutrally in the thread first, with no
+recommendation in the question. Template and [WORKFLOW.md](WORKFLOW.md) updated.
+**Why:** questions written after the fact read as leading and only collect a "yes". Quoting the
+moment a decision was made is the honest record of how the lead was thinking.
+
+> In the lead's words: "We need to work on how questions are acquired for these PR checklists. I ideally want questions I've answered during our development and stuff I can sign off on on testing these feel leaded questions"
+
+## D11. Pin Leaflet with integrity hashes; map art stays in Squarespace (2026-12-06)
+
+**Decided:** every Leaflet tag carries a Subresource Integrity hash (PR #11). The map art stays in
+the site's own Squarespace media.
+**Why:** Leaflet is the only code on the Atlas served from a server we don't control. With the
+hash, a tampered copy fails to load instead of running on the site. The map art is already on our
+own host, which serves it optimized, so moving it would add size to the repo for no safety gain.
+
+> In the lead's words: "explain to me the map change and why it's meaningful?" Then: "Sounds good" and "Great change thank you Claude." In the review: "Asked about security and its benefits. Okayed it."
