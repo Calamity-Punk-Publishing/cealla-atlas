@@ -51,7 +51,7 @@ and the footer so the app can fill the screen.
 
 ## Data flow
 
-1. Michael edits content in the Forge and clicks Publish.
+1. The publisher edits content in the Forge and clicks Publish.
 2. The Forge commits `cealla-data.js` or `cealla-cities.js` to the configured branch through the
    GitHub Contents API. It uses a fine-grained token (Contents read/write on this one repo)
    kept in the browser's localStorage. A stale-draft guard refuses to overwrite a newer file.

@@ -1812,6 +1812,12 @@ function api(path, opts){
     });
   });
 }
+/* GitHub answers a write that main's ruleset refuses with 409/422 and a
+   message about repository rules. Tell that apart from a real clash. */
+function ruleBlocked(r){
+  var m = (r.json && r.json.message) || r.raw || "";
+  return (r.status === 409 || r.status === 422 || r.status === 403) && /rule/i.test(m);
+}
 function explain(r){
   if(r.status === 401) return "401 — the token was rejected. Check it was copied whole and has not expired.";
   if(r.status === 403) return "403 — the token is valid but lacks Contents write on this repository, or you have hit a rate limit.";
@@ -1848,6 +1854,8 @@ function putFile(content, sha, attempt){
              { method:"PUT", body:body })
     .then(function(r){
       if(r.ok) return r;
+      /* main is protected: only the Forge publishers team may publish */
+      if(ruleBlocked(r)){ logPub("Blocked by the protection on main (repository rules). Your GitHub account is not allowed to publish straight to main. An owner adds you to the Forge publishers team; see docs/PUBLISHING.md. Nothing was changed."); return null; }
       /* someone else committed between our read and our write: don't
          overwrite them; the next Publish merges their change in */
       if(r.status === 409 || r.status === 422){
@@ -3007,7 +3015,7 @@ $("btnPublish").addEventListener("click", function(){
       }
       published = build();
       var body = {
-        message: "Update cealla-cities.js via the City Forge",
+        message: "Update cealla-cities.js via the Cealla Forge",
         content: b64enc(published),
         branch: branch
       };
@@ -3016,12 +3024,20 @@ $("btnPublish").addEventListener("click", function(){
       return api(path, { method: "PUT", body: body });
     })
     .then(function(r){
-      if(r.status === 409 || r.status === 422){
-        logPub("Someone published at the same moment. Nothing was overwritten. Click Publish again and their changes will be merged with yours.");
+      if(r.ok) return r.json();
+      /* read the error body: main's ruleset refuses with a message about rules */
+      return r.text().then(function(t){
+        if((r.status === 409 || r.status === 422 || r.status === 403) && /rule/i.test(t)){
+          logPub("Blocked by the protection on main (repository rules). Your GitHub account is not allowed to publish straight to main. An owner adds you to the Forge publishers team; see docs/PUBLISHING.md. Nothing was changed.");
+          return null;
+        }
+        if(r.status === 409 || r.status === 422){
+          logPub("Someone published at the same moment. Nothing was overwritten. Click Publish again and their changes will be merged with yours.");
+          return null;
+        }
+        logPub(whyFailed(r));
         return null;
-      }
-      if(!r.ok){ logPub(whyFailed(r)); return null; }
-      return r.json();
+      });
     })
     .then(function(j){
       if(!j) return;
