@@ -12,6 +12,8 @@ choices in [docs/DECISIONS.md](docs/DECISIONS.md).
   visible, on the hidden Squarespace test page).
 - Commits Claude writes end with a `Co-Authored-By: Claude` line. Don't put Claude session links
   in commits or pull requests; the project lead keeps those in their own files.
+- Refer to people by their GitHub handle (for example `Hiraethian`) or their role ("the project
+  lead", "the previous maintainer"), never their personal name, in files, commits and pull requests.
 - The Forge's data publishes (`cealla-data.js`, `cealla-cities.js`) are the one exception: they go
   straight to `main` (see [docs/PUBLISHING.md](docs/PUBLISHING.md)). Don't edit those files by hand.
 
