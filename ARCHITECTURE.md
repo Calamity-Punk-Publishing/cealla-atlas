@@ -42,7 +42,7 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
 
 ## Contracts (from START_HERE, do not break)
 
-1. **Data format.** `window.CEALLA_DATA = { linkBase, mapPage, adversaries, entries }`, plus
+1. **Data format.** `window.CEALLA_DATA = { adversaries, entries }`, plus
    `CEALLA_DATA.cities` from `cealla-cities.js`. A format change ships in the same pull request
    as the matching Forge change and a migration of the existing data.
 2. **Routes.** `#/map/20.13`, `#/env/<slug>`, `#/adv/<slug>`, `#/city/<slug>`,
@@ -59,9 +59,9 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
   `b`, `strong`, `i`, `em` and `br`; names and values are escaped.
 - **Adversary references are free text** ("Tiyruuks, Dire Wolves") matched by name and plural
   guessing. A rename silently breaks a link. The app already accepts slug arrays.
-- ~~**`linkBase` / `mapPage` drift.**~~ Settled in PR #9: the Atlas builds its own links and
-  ignores both. The Forge no longer shows them and its default is no longer `/testhex`; it still
-  writes whatever values the data has, so the data format is unchanged.
+- ~~**`linkBase` / `mapPage` drift.**~~ Removed in PR #9. The Atlas builds its own links, so
+  neither the app nor the Forge reads or writes them any more. Older data files that still carry
+  them load fine; the values are ignored.
 - ~~**Stale Forge header.**~~ Fixed in PR #9: both data files' headers describe the Atlas and the
   one Forge.
 - **External dependencies.** Leaflet comes from cdnjs without integrity hashes. The map art lives

@@ -46,7 +46,7 @@ var SCRIPT_BASE = ((D.currentScript && D.currentScript.src) || "").replace(/[^\/
 /* ============================================================
    CONFIG — edit map settings here. (cealla-data.js may also carry a
    map: { ... } block, but the Data Forge doesn't keep one, so
-   prefer this.) linkBase comes from cealla-data.js.
+   prefer this.)
    ============================================================ */
 var CONFIG = {
   title: "Cealla",
@@ -67,7 +67,6 @@ var CONFIG = {
   hoverColor: "#191517",
   mask: [],                    // [[colFrom,rowFrom,colTo,rowTo], ...]
 
-  linkBase: "/lore/",
   cityFitMode: "fill",         // city art is portrait: start zoomed to fill
   atlasPage: "/atlas",
   linkTarget: "_self"
@@ -144,7 +143,6 @@ var core = NS.core = (function () {
   function warn(msg) { warnings.push(msg); if (W.console) console.warn("[Cealla] " + msg); }
 
   if (DATA) {
-    if (DATA.linkBase) CONFIG.linkBase = DATA.linkBase;
     if (DATA.map && typeof DATA.map === "object") {
       Object.keys(DATA.map).forEach(function (k) { CONFIG[k] = DATA.map[k]; });
     }
@@ -316,8 +314,8 @@ var blocks = NS.blocks = (function () {
     return '<div class="cea-dh-tier">' + (tier != null ? "Tier " + esc(tier) + " " : "") + esc(type || "") + '</div>';
   }
   /* Only an entry's own page (its  link, e.g. a city gazetteer page)
-     gets a "Read the full entry" button. The Atlas is the index now,
-     so linkBase (the old environments page) would only point back here. */
+     gets a "Read the full entry" button. The Atlas is the index, so a
+     link to an environments page would only point back here. */
   function pageUrl(e) {
     return e.link || "";
   }

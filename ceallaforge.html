@@ -407,7 +407,6 @@ body{overflow:hidden}
       <div class="group">
         <p class="eyebrow">Links</p>
         <p class="hint">The Atlas builds all its own links: map squares, environments, adversaries and city pages. Nothing to set here.</p>
-        <p class="hint">The old <b>Environments page</b> and <b>Map page</b> settings are gone. Their saved values (<code>linkBase</code>, <code>mapPage</code>) are still written into <code>cealla-data.js</code> unchanged, only so the file's format stays the same.</p>
       </div>
 
       <div class="group">
@@ -738,7 +737,7 @@ var ROOT = document.getElementById("forge-data");
    Defaults — mirror the widget CONFIG blocks
    ============================================================ */
 var DEFAULTS = {
-  config: { linkBase: "/environments", mapPage: "" },
+  config: {},
   map: {
     baseImage: "https://static1.squarespace.com/static/673f340165a71b0fc817fb27/t/6a74aa281adc2239c6292295/1786030633171/Cealla+Map+HEX+%281%29.png",
     cols: 44, rows: 36, hexSize: 21, imgW: 4961, imgH: 3508
@@ -1176,13 +1175,9 @@ function build(){
   out += "   col/row become lit hexes on the map.\n";
   out += "   Written by the Cealla Forge. Don't edit by hand: the next\n";
   out += "   publish replaces this file. See docs/PUBLISHING.md.\n";
-  out += "   linkBase and mapPage are no longer used by the Atlas; they\n";
-  out += "   stay only so the data format doesn't change.\n";
   out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla Forge.\n";
   out += "   ============================================================ */\n";
   out += "window.CEALLA_DATA = {\n\n";
-  out += "  linkBase: " + q_(S.config.linkBase || "/environments") + ",\n";
-  out += "  mapPage: " + q_(S.config.mapPage == null ? "" : S.config.mapPage) + ",\n\n";
 
   out += "  entries: [\n";
   out += S.entries.map(function(e){ return entryBlock(e,"env"); }).join(",\n\n");
@@ -1587,8 +1582,6 @@ function bindAllSettings(){
 
 /* import */
 function adopt(d){
-  S.config.linkBase = d.linkBase != null ? d.linkBase : S.config.linkBase;
-  S.config.mapPage  = d.mapPage  != null ? d.mapPage  : S.config.mapPage;
   S.entries     = (Array.isArray(d.entries) ? d.entries : []).map(function(e){ e._auto = false; return stamp(e); });
   S.adversaries = (Array.isArray(d.adversaries) ? d.adversaries : []).map(function(e){
     e._auto = false;
@@ -1933,8 +1926,6 @@ function mergeRemote(file, sha){
   M.resolve(ra.conflicts, "the adversary");
   M.resolve(re.conflicts, "the environment");
   adopt({
-    linkBase: M.scalar(base.linkBase, S.config.linkBase, theirs.linkBase),
-    mapPage:  M.scalar(base.mapPage,  S.config.mapPage,  theirs.mapPage),
     entries: M.finish(re), adversaries: M.finish(ra)
   });
   lastSha = sha; baseText = theirsText; persist();
@@ -2063,8 +2054,7 @@ store.get(SKEY).then(function(raw){
       });
       paintUrls();
     }
-    adopt({ linkBase: d.config && d.config.linkBase, mapPage: d.config && d.config.mapPage,
-            entries: d.entries, adversaries: d.adversaries });
+    adopt({ entries: d.entries, adversaries: d.adversaries });
     if(d.base && d.baseSha){ baseText = d.base; lastSha = d.baseSha; }
   }catch(e){}
 });
