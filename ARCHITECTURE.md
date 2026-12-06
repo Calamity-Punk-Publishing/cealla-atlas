@@ -42,7 +42,7 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
 
 ## Contracts (from START_HERE, do not break)
 
-1. **Data format.** `window.CEALLA_DATA = { linkBase, mapPage, adversaries, entries }`, plus
+1. **Data format.** `window.CEALLA_DATA = { adversaries, entries }`, plus
    `CEALLA_DATA.cities` from `cealla-cities.js`. A format change ships in the same pull request
    as the matching Forge change and a migration of the existing data.
 2. **Routes.** `#/map/20.13`, `#/env/<slug>`, `#/adv/<slug>`, `#/city/<slug>`,
@@ -55,18 +55,15 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
 
 ## Known fragile spots (v1 review)
 
-- **Feature text is raw HTML.** `blocks.features` inserts `name`, `type` and `text` unescaped so
-  inline `<b>` works. Any HTML typed in the Forge runs on the site. Only trusted publishers can
-  write, but an allow-list sanitiser (`b`, `i`, `em`, `strong`, `br`) would be safer. The data also has
-  mismatched tags such as `<b>…</B>`.
+- ~~**Feature text is raw HTML.**~~ Fixed in PR #8: prose goes through `rich()`, an allow-list of
+  `b`, `strong`, `i`, `em` and `br`; names and values are escaped.
 - **Adversary references are free text** ("Tiyruuks, Dire Wolves") matched by name and plural
   guessing. A rename silently breaks a link. The app already accepts slug arrays.
-- **`linkBase` / `mapPage` drift.** `CONFIG.linkBase` defaults to `/lore/`, the data sets
-  `/environments`, and the "Read the full entry" button no longer uses `linkBase` at all. The
-  Forge's default `mapPage` is `/testhex`, and the live data has `/cities/ardenfell`. Neither
-  value is clearly used by the app.
-- **Stale Forge header.** The comment the Forge writes into `cealla-data.js` still mentions
-  jsDelivr and `USER/REPO`.
+- ~~**`linkBase` / `mapPage` drift.**~~ Removed in PR #9. The Atlas builds its own links, so
+  neither the app nor the Forge reads or writes them any more. Older data files that still carry
+  them load fine; the values are ignored.
+- ~~**Stale Forge header.**~~ Fixed in PR #9: both data files' headers describe the Atlas and the
+  one Forge.
 - **External dependencies.** Leaflet comes from cdnjs without integrity hashes. The map art lives
   on the Squarespace CDN, so deleting it in Squarespace breaks the map.
 - **Squarespace coupling.** Full-page mode measures `header#header` and the Atlas page injection

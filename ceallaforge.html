@@ -405,16 +405,8 @@ body{overflow:hidden}
   <section class="pane solo" id="d_pane-set">
     <div class="wrap">
       <div class="group">
-        <p class="eyebrow">Shared file settings</p>
-        <p class="hint" style="margin-bottom:14px">These two are written into <code>cealla-data.js</code> and override the <code>CONFIG</code> block inside each widget.</p>
-        <div class="row">
-          <div class="f"><label for="d_setLinkBase">Environments page</label>
-            <input id="d_setLinkBase" placeholder="/environments">
-            <p class="hint">Path of the Squarespace page holding the environment index. The map's "Read the full entry" links go there, anchored to the entry &mdash; e.g. <code>/environments#jhess</code>.</p></div>
-          <div class="f"><label for="d_setMapPage">Map page</label>
-            <input id="d_setMapPage" placeholder="/testhex">
-            <p class="hint">Path of the page holding the hex map. "View on map" links go there, anchored to the entry's hex. Leave blank to hide those links.</p></div>
-        </div>
+        <p class="eyebrow">Links</p>
+        <p class="hint">The Atlas builds all its own links: map squares, environments, adversaries and city pages. Nothing to set here.</p>
       </div>
 
       <div class="group">
@@ -745,7 +737,7 @@ var ROOT = document.getElementById("forge-data");
    Defaults — mirror the widget CONFIG blocks
    ============================================================ */
 var DEFAULTS = {
-  config: { linkBase: "/environments", mapPage: "/testhex" },
+  config: {},
   map: {
     baseImage: "https://static1.squarespace.com/static/673f340165a71b0fc817fb27/t/6a74aa281adc2239c6292295/1786030633171/Cealla+Map+HEX+%281%29.png",
     cols: 44, rows: 36, hexSize: 21, imgW: 4961, imgH: 3508
@@ -1178,15 +1170,14 @@ function entryBlock(o, kind){
 function build(){
   var out = "";
   out += "/* ============================================================\n";
-  out += "   cealla-data.js — shared content for the Cealla widgets.\n";
-  out += "   Loaded by the hex map, the environment index, and the\n";
-  out += "   adversary index. Entries carrying col/row also become\n";
-  out += "   lit hexes on the map.\n";
-  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla Data Forge.\n";
+  out += "   cealla-data.js — environments and adversaries for the\n";
+  out += "   Cealla Atlas (map, indexes and city pages). Entries with\n";
+  out += "   col/row become lit hexes on the map.\n";
+  out += "   Written by the Cealla Forge. Don't edit by hand: the next\n";
+  out += "   publish replaces this file. See docs/PUBLISHING.md.\n";
+  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla Forge.\n";
   out += "   ============================================================ */\n";
   out += "window.CEALLA_DATA = {\n\n";
-  out += "  linkBase: " + q_(S.config.linkBase || "/environments") + ",\n";
-  out += "  mapPage: " + q_(S.config.mapPage == null ? "" : S.config.mapPage) + ",\n\n";
 
   out += "  entries: [\n";
   out += S.entries.map(function(e){ return entryBlock(e,"env"); }).join(",\n\n");
@@ -1581,8 +1572,6 @@ function bindSetting(id, obj, key, num){
   });
 }
 function bindAllSettings(){
-  bindSetting("setLinkBase", S.config, "linkBase");
-  bindSetting("setMapPage", S.config, "mapPage");
   bindSetting("setCols", S.map, "cols", true);
   bindSetting("setRows", S.map, "rows", true);
   bindSetting("setHexSize", S.map, "hexSize", true);
@@ -1593,8 +1582,6 @@ function bindAllSettings(){
 
 /* import */
 function adopt(d){
-  S.config.linkBase = d.linkBase != null ? d.linkBase : S.config.linkBase;
-  S.config.mapPage  = d.mapPage  != null ? d.mapPage  : S.config.mapPage;
   S.entries     = (Array.isArray(d.entries) ? d.entries : []).map(function(e){ e._auto = false; return stamp(e); });
   S.adversaries = (Array.isArray(d.adversaries) ? d.adversaries : []).map(function(e){
     e._auto = false;
@@ -1939,8 +1926,6 @@ function mergeRemote(file, sha){
   M.resolve(ra.conflicts, "the adversary");
   M.resolve(re.conflicts, "the environment");
   adopt({
-    linkBase: M.scalar(base.linkBase, S.config.linkBase, theirs.linkBase),
-    mapPage:  M.scalar(base.mapPage,  S.config.mapPage,  theirs.mapPage),
     entries: M.finish(re), adversaries: M.finish(ra)
   });
   lastSha = sha; baseText = theirsText; persist();
@@ -2069,8 +2054,7 @@ store.get(SKEY).then(function(raw){
       });
       paintUrls();
     }
-    adopt({ linkBase: d.config && d.config.linkBase, mapPage: d.config && d.config.mapPage,
-            entries: d.entries, adversaries: d.adversaries });
+    adopt({ entries: d.entries, adversaries: d.adversaries });
     if(d.base && d.baseSha){ baseText = d.base; lastSha = d.baseSha; }
   }catch(e){}
 });
@@ -2697,12 +2681,12 @@ function cityBlock(c){
 function build(){
   var out = "";
   out += "/* ============================================================\n";
-  out += "   cealla-cities.js \u2014 city gazetteer data for the Cealla\n";
-  out += "   city map widgets: cities, districts, locales.\n";
-  out += "   Owned by the City Forge. The main Data Forge never touches\n";
-  out += "   this file, and this tool never touches cealla-data.js.\n";
-  out += "   If a page loads both files, load cealla-data.js FIRST.\n";
-  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla City Forge.\n";
+  out += "   cealla-cities.js \u2014 cities, districts and locales for the\n";
+  out += "   Cealla Atlas city maps.\n";
+  out += "   Written by the Cities side of the Cealla Forge. Don't edit by\n";
+  out += "   hand: the next publish replaces this file. See\n";
+  out += "   docs/PUBLISHING.md. Load cealla-data.js before this file.\n";
+  out += "   Generated " + new Date().toISOString().slice(0,10) + " by the Cealla Forge.\n";
   out += "   ============================================================ */\n";
   out += "window.CEALLA_DATA = window.CEALLA_DATA || {};\n";
   out += "window.CEALLA_DATA.cities = [\n";
