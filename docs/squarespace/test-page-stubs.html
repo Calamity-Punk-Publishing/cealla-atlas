@@ -1,18 +1,16 @@
 <!-- ============================================================
      CEALLA ATLAS: HIDDEN TEST PAGE PASTES (Squarespace)
-     Loads the NEW app code from the new repo through jsDelivr,
-     pinned to one commit, with the LIVE data from the old site.
-     Replace ORG, REPO and COMMIT before pasting.
-       ORG    = the GitHub organization that owns the new repo
-       REPO   = the new repo's name (e.g. cealla-atlas)
-       COMMIT = the full commit SHA you want to test
+     Loads the app code from one commit through jsDelivr,
+     pinned to one commit, with the LIVE data from GitHub Pages.
+     Replace COMMIT (3 places) with the full commit SHA to test.
+     Claude gives you a filled-in copy with each PR that needs it.
      ============================================================ -->
 
 
 <!-- PASTE A: test page > gear > Advanced > Page Header Code Injection -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-app.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-brand.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Calamity-Punk-Publishing/cealla-atlas@COMMIT/cealla-app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Calamity-Punk-Publishing/cealla-atlas@COMMIT/cealla-brand.css">
 <style>
   .page-section:has(#cealla-app) { padding: 0 !important; min-height: 0 !important; }
   .page-section:has(#cealla-app) .content-wrapper,
@@ -32,9 +30,8 @@
      data-view="map"
      data-fullpage="true"
      data-offset="0"
-     data-header="header#header"
-     data-cities="https://hiraethian.github.io/cealla/cealla-cities.js"></div>
+     data-header="header#header"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://hiraethian.github.io/cealla/cealla-data.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/ORG/REPO@COMMIT/cealla-app.js"></script>
+<script src="https://calamity-punk-publishing.github.io/cealla-atlas/cealla-data.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Calamity-Punk-Publishing/cealla-atlas@COMMIT/cealla-app.js"></script>

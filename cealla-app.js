@@ -113,6 +113,29 @@ function routeLink(route, label, cls) {
 }
 function plainText(html) { return String(html || "").replace(/<[^>]*>/g, " "); }
 
+/* rich(): written prose (feature text, flavor, motives...) may use a little
+   formatting. Everything is escaped first, then only these tags are let back
+   in, with no attributes: <b> <strong> <i> <em> <br>. Tag case is ignored, so
+   <b>...</B> works. Tags left open are closed and stray closing tags dropped,
+   so one typo can't spill bold or italics into the rest of the page. */
+var RICH_OK = { b: 1, strong: 1, i: 1, em: 1, br: 1 };
+function rich(s) {
+  var open = [];
+  var out = esc(s).replace(/&lt;(\/?)([a-zA-Z]+)\s*\/?&gt;/g, function (m, close, tag) {
+    tag = tag.toLowerCase();
+    if (!RICH_OK[tag]) return m;
+    if (tag === "br") return "<br>";
+    if (!close) { open.push(tag); return "<" + tag + ">"; }
+    var at = open.lastIndexOf(tag);
+    if (at < 0) return "";
+    var shut = "";
+    while (open.length > at) shut += "</" + open.pop() + ">";
+    return shut;
+  });
+  while (open.length) out += "</" + open.pop() + ">";
+  return out;
+}
+
 /* ============================================================
    CORE — normalise data, build lookups, cross-references, checks
    ============================================================ */
@@ -283,14 +306,14 @@ var blocks = NS.blocks = (function () {
   function features(list) {
     if (!list || !list.length) return "";
     return '<div class="cea-dh-feats">Features</div>' + list.map(function (f) {
-      return '<p class="cea-dh-feat"><b>' + f.name +
-        (f.type ? ' - <span class="cea-dh-ftype">' + f.type + '</span>' : '') +
-        ':</b> ' + f.text + '</p>';
+      return '<p class="cea-dh-feat"><b>' + esc(f.name) +
+        (f.type ? ' - <span class="cea-dh-ftype">' + esc(f.type) + '</span>' : '') +
+        ':</b> ' + rich(f.text) + '</p>';
     }).join("");
   }
   function tierLine(tier, type) {
     if (tier == null && !type) return "";
-    return '<div class="cea-dh-tier">' + (tier != null ? "Tier " + tier + " " : "") + (type || "") + '</div>';
+    return '<div class="cea-dh-tier">' + (tier != null ? "Tier " + esc(tier) + " " : "") + esc(type || "") + '</div>';
   }
   /* Only an entry's own page (its  link, e.g. a city gazetteer page)
      gets a "Read the full entry" button. The Atlas is the index now,
@@ -304,22 +327,22 @@ var blocks = NS.blocks = (function () {
   }
 
   function env(e, ctx) {
-    var out = '<div class="cea-dh-title">' + e.name + '</div>' + tierLine(e.tier, e.envType);
-    if (e.flavor) out += '<p class="cea-dh-flavor">' + e.flavor + '</p>';
-    else if (e.teaser) out += '<p class="cea-dh-flavor">' + e.teaser + '</p>';
-    if (e.impulses) out += '<div class="cea-dh-line"><b>Impulses:</b> ' + e.impulses + '</div>';
+    var out = '<div class="cea-dh-title">' + esc(e.name) + '</div>' + tierLine(e.tier, e.envType);
+    if (e.flavor) out += '<p class="cea-dh-flavor">' + rich(e.flavor) + '</p>';
+    else if (e.teaser) out += '<p class="cea-dh-flavor">' + rich(e.teaser) + '</p>';
+    if (e.impulses) out += '<div class="cea-dh-line"><b>Impulses:</b> ' + rich(e.impulses) + '</div>';
 
     var refs = core.advRefs(e);
     if (e.difficulty != null || refs.length) {
       out += '<div class="cea-dh-box">';
-      if (e.difficulty != null) out += '<div><b>Difficulty:</b> ' + e.difficulty + '</div>';
+      if (e.difficulty != null) out += '<div><b>Difficulty:</b> ' + esc(e.difficulty) + '</div>';
       if (refs.length) out += '<div><b>Potential Adversaries:</b> ' + refs.map(function (r) {
-        return r.adv ? routeLink("adv/" + r.adv._id, r.label) : r.label;
+        return r.adv ? routeLink("adv/" + r.adv._id, esc(r.label)) : esc(r.label);
       }).join(", ") + '</div>';
       out += '</div>';
     }
     out += features(e.features);
-    if (e.threat) out += '<div class="cea-dh-line"><b>Threat:</b> ' + e.threat + '</div>';
+    if (e.threat) out += '<div class="cea-dh-line"><b>Threat:</b> ' + rich(e.threat) + '</div>';
 
     var acts = loreLink(e);
     if (ctx === "popup") acts += routeLink("env/" + e._id, "Open in index", "cea-ghost");
@@ -332,9 +355,9 @@ var blocks = NS.blocks = (function () {
   }
 
   function adv(a) {
-    var out = '<div class="cea-dh-title">' + a.name + '</div>' + tierLine(a.tier, a.advType);
-    if (a.flavor) out += '<p class="cea-dh-flavor">' + a.flavor + '</p>';
-    if (a.motives) out += '<div class="cea-dh-line"><b>Motives &amp; Tactics:</b> ' + a.motives + '</div>';
+    var out = '<div class="cea-dh-title">' + esc(a.name) + '</div>' + tierLine(a.tier, a.advType);
+    if (a.flavor) out += '<p class="cea-dh-flavor">' + rich(a.flavor) + '</p>';
+    if (a.motives) out += '<div class="cea-dh-line"><b>Motives &amp; Tactics:</b> ' + rich(a.motives) + '</div>';
 
     var stats = [];
     if (a.difficulty != null) stats.push(["Difficulty", a.difficulty]);
@@ -342,20 +365,20 @@ var blocks = NS.blocks = (function () {
     if (a.hp != null)         stats.push(["HP", a.hp]);
     if (a.stress != null)     stats.push(["Stress", a.stress]);
     if (stats.length) out += '<div class="cea-stats">' + stats.map(function (s) {
-      return '<div class="cea-stat"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>';
+      return '<div class="cea-stat"><span>' + s[0] + '</span><b>' + esc(s[1]) + '</b></div>';
     }).join("") + '</div>';
 
     var rows = [];
     if (a.atk != null || a.attack) {
-      var line = '<b>ATK:</b> ' + (a.atk != null ? a.atk : "—");
-      if (a.attack) line += ' &nbsp;<b>' + (a.attack.name || "Attack") + ':</b> ' +
-        (a.attack.range || "") + (a.attack.damage ? " | " + a.attack.damage : "");
+      var line = '<b>ATK:</b> ' + (a.atk != null ? esc(a.atk) : "—");
+      if (a.attack) line += ' &nbsp;<b>' + esc(a.attack.name || "Attack") + ':</b> ' +
+        esc(a.attack.range || "") + (a.attack.damage ? " | " + esc(a.attack.damage) : "");
       rows.push(line);
     }
-    if (a.experience) rows.push('<b>Experience:</b> ' + a.experience);
+    if (a.experience) rows.push('<b>Experience:</b> ' + rich(a.experience));
     if (rows.length) out += '<div class="cea-dh-box">' + rows.map(function (r) { return '<div>' + r + '</div>'; }).join("") + '</div>';
 
-    if (a.location) out += '<div class="cea-dh-line"><b>Where it is found:</b> ' + a.location + '</div>';
+    if (a.location) out += '<div class="cea-dh-line"><b>Where it is found:</b> ' + rich(a.location) + '</div>';
     out += features(a.features);
 
     var homes = core.foundIn(a);
@@ -363,7 +386,7 @@ var blocks = NS.blocks = (function () {
       out += '<div class="cea-dh-feats">Appears in</div><div class="cea-dh-line cea-xref-list">' +
         homes.map(function (e) {
           var onMap = e.col != null && core.hexByKey[e.col + ":" + e.row] === e;
-          return '<span>' + routeLink("env/" + e._id, e.name) +
+          return '<span>' + routeLink("env/" + e._id, esc(e.name)) +
             (onMap ? '<small>' + routeLink("map/" + hexLabel(e.col, e.row), hexLabel(e.col, e.row)) + '</small>' : '') +
             '</span>';
         }).join("") + '</div>';
@@ -411,7 +434,7 @@ function createIndex(o) {
     var item = el("div", "cea-item");
     item.setAttribute("data-id", e._id);
     var btn = el("button", "cea-row",
-      '<span class="cea-row-name">' + e.name + '</span>' + o.badges(e) + '<span class="cea-chev"></span>');
+      '<span class="cea-row-name">' + esc(e.name) + '</span>' + o.badges(e) + '<span class="cea-chev"></span>');
     btn.type = "button";
     btn.setAttribute("aria-expanded", "false");
     var body = el("div", "cea-body", '<div class="cea-body-inner"><div class="cea-block-wrap">' + o.block(e) + '</div></div>');
@@ -661,7 +684,7 @@ function createMapView(app) {
     }
     results.innerHTML = '<p class="cea-eyebrow">' + (term ? pool.length + " match" + (pool.length > 1 ? "es" : "") : "Written regions") + '</p>' +
       pool.map(function (e) {
-        return '<button type="button" class="cea-hit" data-route="map/' + hexLabel(e.col, e.row) + '">' + e.name +
+        return '<button type="button" class="cea-hit" data-route="map/' + hexLabel(e.col, e.row) + '">' + esc(e.name) +
           '<u>' + hexLabel(e.col, e.row) + ' &middot; ' + (KINDS[e.kind] ? KINDS[e.kind].label : "region") + '</u></button>';
       }).join("");
   }
@@ -721,8 +744,8 @@ function createCityView(app, startCity) {
     var d = p.district && districts[p.district];
     var out = '<div class="cea-pop">' +
       '<div class="cea-pop-meta"><span>' + esc(d ? d.name : city.name) + '</span><span>' + esc(p.locType || "Locale") + '</span></div>' +
-      '<div class="cea-dh-title">' + p.name + '</div>';
-    if (p.flavor) out += '<p class="cea-dh-flavor">' + p.flavor + '</p>';
+      '<div class="cea-dh-title">' + esc(p.name) + '</div>';
+    if (p.flavor) out += '<p class="cea-dh-flavor">' + rich(p.flavor) + '</p>';
     var df = d && cities.districtFeature(city, d);
     if (df) out += '<div class="cea-dh-line"><b>Neighborhood feature:</b> ' +
       routeLink("env/" + df.env._id, esc(df.title || df.feature.name)) +
@@ -810,7 +833,7 @@ function createCityView(app, startCity) {
       var ll = L.latLng(-p.y, p.x);
       var mk = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="cea-pin"></div>',
         iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -8] }) });
-      mk.bindTooltip(p.name, { direction: "top", offset: [0, -9], className: "cea-tip" });
+      mk.bindTooltip(esc(p.name), { direction: "top", offset: [0, -9], className: "cea-tip" });
       mk.bindPopup(function () { return card(p, key); }, { autoPanPadding: [30, 30], maxWidth: 340 });
       mk.on("popupopen", function () { app.router.replace("city/" + c.slug + "/" + key); });
       mk.addTo(map);
@@ -941,8 +964,8 @@ function mount(host) {
     placeholder: "Search by name, adversary, or feature…",
     items: core.envs, types: ENV_TYPES, typeKey: "envType",
     badges: function (e) {
-      return (e.tier != null ? '<span class="cea-badge tier">Tier ' + e.tier + '</span>' : '') +
-        (e.envType ? '<span class="cea-badge type">' + e.envType + '</span>' : '') +
+      return (e.tier != null ? '<span class="cea-badge tier">Tier ' + esc(e.tier) + '</span>' : '') +
+        (e.envType ? '<span class="cea-badge type">' + esc(e.envType) + '</span>' : '') +
         (KINDS[e.kind] ? '<span class="cea-badge kind">' + KINDS[e.kind].label + '</span>' : '');
     },
     haystack: function (e) {
@@ -956,8 +979,8 @@ function mount(host) {
     placeholder: "Search by name, motive, or feature…",
     items: core.advs, types: ADV_TYPES, typeKey: "advType",
     badges: function (a) {
-      return (a.tier != null ? '<span class="cea-badge tier">Tier ' + a.tier + '</span>' : '') +
-        (a.advType ? '<span class="cea-badge type">' + a.advType + '</span>' : '');
+      return (a.tier != null ? '<span class="cea-badge tier">Tier ' + esc(a.tier) + '</span>' : '') +
+        (a.advType ? '<span class="cea-badge type">' + esc(a.advType) + '</span>' : '');
     },
     haystack: function (a) {
       return [a.flavor, a.motives, a.experience, a.advType, a.location, a.attack && a.attack.name].join(" ");
