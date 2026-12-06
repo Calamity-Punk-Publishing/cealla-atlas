@@ -17,7 +17,10 @@ cache).
    only lets members pick the organization as a token's owner.
 2. Give them the repo: https://github.com/Calamity-Punk-Publishing/cealla-atlas/settings/access →
    **Add people** → **Write**.
-3. If their token shows as pending: organization **Settings** → **Personal access tokens** →
+3. Add them to the **Forge publishers** team:
+   https://github.com/orgs/Calamity-Punk-Publishing/teams/forge-publishers/members →
+   **Add a member**. `main` is protected (decision D8); only this team may publish to it directly.
+4. If their token shows as pending: organization **Settings** → **Personal access tokens** →
    **Pending requests** → approve.
 
 **The new publisher does:**
@@ -76,8 +79,10 @@ pull request #3 for the full explanation and test cases.
 | "404 … no such repository" | Owner/Repository typed wrong, or the token doesn't include `cealla-atlas` |
 | "this draft doesn't know which version it started from" | The draft came from a paste or file import. Cancel, **Load the live file**, redo the edits |
 | Published, but the site hasn't changed | Wait 10 minutes, then hard-refresh the page |
+| "Repository rule violations" or "protected branch" | They aren't in the **Forge publishers** team. An owner adds them (step 3 above) |
 | The Forge is empty | Drafts are stored per browser and per web address. **Load the live file** |
 
 ## Removing a publisher
 
-They revoke their token (or an owner removes them from the organization). Nothing else changes.
+They revoke their token, and an owner removes them from the **Forge publishers** team (or from
+the organization). Nothing else changes.

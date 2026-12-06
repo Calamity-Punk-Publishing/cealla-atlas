@@ -57,4 +57,5 @@ so writers aren't slowed down. See [PUBLISHING.md](PUBLISHING.md) and decision D
 
 A ruleset on `main` requires a pull request for every change, and blocks force pushes and
 deletion. The **Forge publishers** team is on its bypass list so Forge publishing keeps working.
-Setup steps: see decision D8.
+It's set up as "Protect Main" under Settings → Rules → Rulesets; see decision D8. To let someone
+publish, add them to the team ([PUBLISHING.md](PUBLISHING.md)).

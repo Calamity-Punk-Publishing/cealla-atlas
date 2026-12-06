@@ -83,7 +83,7 @@ reviews, not changes that just appear.
 
 > In the lead's words: "I don't know how to code, but I still want to grow my technical skills. Can we develop a work flow system for bullet 2 for all actions I take going forward within this project?" Then: "Let's set i up so I can do most of it in claude, and if I have to copy and paste it to make sure my name is on the final review that's fine." And, on PR comments: "I don't want those comments" Then: "all in a template that I am prompted to fill out like a worksheet. This way when we make changes to the code I can explain what I am trying to accomplish and why, and more importantly I can cite with quotes exactly how I was thinking at the time." Then: "Scrap the worksheet"
 
-## D8. Protect `main` with a ruleset (2026-12-05, setup pending)
+## D8. Protect `main` with a ruleset (2026-12-05, set up 2026-12-06)
 
 **Decided:** a branch ruleset on `main`: require a pull request (0 approvals, see below), block
 force pushes, restrict deletion. Bypass list: the **Forge publishers** team.
@@ -92,5 +92,7 @@ anyone approve their own PR. The review is still required by D7, recorded as the
 with a "Decision: Approved" line.
 **Why a team:** Forge publishes are direct commits to `main`; publishers must be on the bypass
 list. A team means adding a publisher is one click, no ruleset edit.
+**Set up:** ruleset "Protect Main" (Settings → Rules → Rulesets), active on the default branch.
+Bypass: the **Forge publishers** team (the lead and Michael), always allowed.
 
 > In the lead's words: the "bullet 2" request quoted under D7. Asked about approvals: "What is the value of typing approved?"
