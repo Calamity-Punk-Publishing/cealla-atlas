@@ -64,8 +64,10 @@ One IIFE, one global namespace `window.CEALLA`. Sections, top to bottom:
   them load fine; the values are ignored.
 - ~~**Stale Forge header.**~~ Fixed in PR #9: both data files' headers describe the Atlas and the
   one Forge.
-- **External dependencies.** Leaflet comes from cdnjs without integrity hashes. The map art lives
-  on the Squarespace CDN, so deleting it in Squarespace breaks the map.
+- **External dependencies.** Leaflet comes from cdnjs, now with integrity hashes (PR #11): if the
+  file there ever changes, the browser refuses it and the map doesn't load, rather than running
+  altered code. The map art lives in the site's own Squarespace media, which serves it optimized;
+  deleting it there breaks the map, so leave it in place.
 - **Squarespace coupling.** Full-page mode measures `header#header` and the Atlas page injection
   relies on Squarespace 7.1 class names and CSS `:has()`. A template change can break the layout.
   The Atlas page injection also loads three Google fonts (Jost, Cinzel, Karla) the app never uses.
