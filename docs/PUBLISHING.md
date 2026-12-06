@@ -79,7 +79,7 @@ pull request #3 for the full explanation and test cases.
 | "404 … no such repository" | Owner/Repository typed wrong, or the token doesn't include `cealla-atlas` |
 | "this draft doesn't know which version it started from" | The draft came from a paste or file import. Cancel, **Load the live file**, redo the edits |
 | Published, but the site hasn't changed | Wait 10 minutes, then hard-refresh the page |
-| "Repository rule violations" or "protected branch" | They aren't in the **Forge publishers** team. An owner adds them (step 3 above) |
+| "Blocked by the protection on main" (or "Repository rule violations") | They aren't in the **Forge publishers** team. An owner adds them (step 3 above) |
 | The Forge is empty | Drafts are stored per browser and per web address. **Load the live file** |
 
 ## Removing a publisher
