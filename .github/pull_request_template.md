@@ -7,7 +7,8 @@
 <!-- The idea behind the change, and which part of the system it touches. -->
 
 ## How we got here
-<!-- A short, professional catch-up, not questions. One line on what prompted the change, then:
+<!-- A short, professional account of how we reached the goal, not questions.
+**Goal:** one line on what we set out to achieve and why. Then:
 - **Project lead:** what they asked for, decided and tested.
 - **Claude:** what Claude found, built, tested and recommended. -->
 

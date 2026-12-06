@@ -121,7 +121,7 @@ review on GitHub. Template and [WORKFLOW.md](WORKFLOW.md) updated.
 **Why:** questions written after the fact read as leading and only collect a "yes". Quoting the
 moment a decision was made is the honest record of how the lead was thinking.
 
-> In the lead's words: "We need to work on how questions are acquired for these PR checklists. I ideally want questions I've answered during our development and stuff I can sign off on on testing these feel leaded questions" Then: "don't put the questions for PR in the PR" Then: "I am not rejecting a review section. I just want a simple catch up on what we did, and how I helped." Then: "can we write this so it sounds more professional" and "I also want our contribution not just mine."
+> In the lead's words: "We need to work on how questions are acquired for these PR checklists. I ideally want questions I've answered during our development and stuff I can sign off on on testing these feel leaded questions" Then: "don't put the questions for PR in the PR" Then: "I am not rejecting a review section. I just want a simple catch up on what we did, and how I helped." Then: "can we write this so it sounds more professional", "I also want our contribution not just mine." and "How we got to our goals."
 
 ## D11. Pin Leaflet with integrity hashes; map art stays in Squarespace (2026-12-06)
 
