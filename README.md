@@ -35,7 +35,7 @@ so moving or renaming one breaks the Atlas on calamitypunkpublishing.com.
 | `ceallaforge.html` | The authoring tool | Pull requests |
 | `dev/index.html` | Local test page | Pull requests |
 | `docs/` | Workflow, decisions, publishing guide, Squarespace pastes | Pull requests |
-| `docs/handoff/` | Historical record of the 2026-12-05 handoff from Michael. Kept for reference, not kept up to date | Nobody (frozen) |
+| `docs/handoff/` | Historical record of the 2026-12-05 handoff from the previous maintainer. Kept for reference, not kept up to date | Nobody (frozen) |
 
 Never hand-edit `cealla-data.js` or `cealla-cities.js`: the next Forge publish overwrites them.
 

@@ -10,7 +10,7 @@ or a conversation settles a real choice.
 
 ## D1. A new public repo in the business's organization (2026-12-05)
 
-**Decided:** move the Atlas from Michael's personal repo (`Hiraethian/cealla`) to
+**Decided:** move the Atlas from the previous maintainer's personal repo (`Hiraethian/cealla`) to
 `Calamity-Punk-Publishing/cealla-atlas`, public.
 **Options:** keep the personal repo; a private org repo.
 **Why:** the business should own its site code. Public because GitHub Pages and branch rules need
@@ -35,7 +35,7 @@ Forge's **Branch** field, no code change.
 
 **Decided:** start by treating the Forge as a one-person tool, get the switchover done, then make
 it safe for several publishers the same day.
-**Why:** the switchover was the priority; once Michael and the project lead both needed to
+**Why:** the switchover was the priority; once the second publisher and the project lead both needed to
 publish, the overwrite risk became real and was fixed before either published (PR #3).
 
 > In the lead's words: "Lets assume it's a 1 person interface for now and get everything else in order first." Later: "We will both be doing that and will need to optimize our data flow on how we can both interact with supplying data without it overwritting itself."
@@ -43,10 +43,10 @@ publish, the overwrite risk became real and was fixed before either published (P
 ## D4. Switch the code before the data (2026-12-05)
 
 **Decided:** point the live Squarespace pages at the new repo's code first while still reading
-Michael's data, then switch the data in a second step while Michael was available.
-**Options:** one big switchover with Michael present.
+the old repo's data, then switch the data in a second step while the previous maintainer was available.
+**Options:** one big switchover with the previous maintainer present.
 **Why:** the code was already proven on `atlas-test` with 0 errors, the step was reversible, and
-it shrank the part that needed Michael to two addresses per page. Both steps were checked after
+it shrank the part that needed the previous maintainer to two addresses per page. Both steps were checked after
 saving (0 warnings).
 
 > In the lead's words: chose **"Switch code now, data later"** on Claude's decision card.
@@ -93,7 +93,7 @@ with a "Decision: Approved" line.
 **Why a team:** Forge publishes are direct commits to `main`; publishers must be on the bypass
 list. A team means adding a publisher is one click, no ruleset edit.
 **Set up:** ruleset "Protect Main" (Settings → Rules → Rulesets), active on the default branch.
-Bypass: the **Forge publishers** team (the lead and Michael), always allowed.
+Bypass: the **Forge publishers** team (the lead and the second publisher), always allowed.
 
 > In the lead's words: the "bullet 2" request quoted under D7. Asked about approvals: "What is the value of typing approved?"
 

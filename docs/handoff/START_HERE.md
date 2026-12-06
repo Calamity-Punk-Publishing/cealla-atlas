@@ -1,6 +1,6 @@
 # Cealla Atlas — Rebuild Handoff
 
-Prepared 2026-12-05 for the new project lead. Michael is handing over the Cealla Atlas: the
+Prepared 2026-12-05 for the new project lead. The previous maintainer is handing over the Cealla Atlas: the
 world map, environment index, adversary index and city maps embedded on
 calamitypunkpublishing.com. You lead the rebuild in a new repository in the business's
 GitHub organization. Start fresh with your own history, documentation and pull request
@@ -20,7 +20,7 @@ over. Nothing breaks while you work.
 | `reference/how-v1-works.md` | How the current version works: file map, data flow, slugs, routes, embed options |
 | `reference/embed-stubs.html` | The code currently pasted into Squarespace (Atlas page and city pages) |
 
-The old Ardenfell city widget, replaced on 2026-11-30, is backed up in Michael's Claude Project
+The old Ardenfell city widget, replaced on 2026-11-30, is backed up in the previous maintainer's Claude Project
 if a rollback is ever needed. You shouldn't need it.
 
 ---
@@ -32,7 +32,7 @@ tooling, docs.
 
 1. **The data format the Forge writes.** `cealla-data.js` sets
    `window.CEALLA_DATA = { linkBase, mapPage, adversaries: [...], entries: [...] }`, and
-   `cealla-cities.js` adds `window.CEALLA_DATA.cities`. Michael writes all game content in
+   `cealla-cities.js` adds `window.CEALLA_DATA.cities`. The previous maintainer writes all game content in
    the Forge (`ceallaforge.html`). If you change the format, change the Forge in the same
    pull request and migrate the existing data, so his publishing keeps working.
 2. **Slugs and links.** `#/map/20.13`, `#/env/<slug>`, `#/adv/<slug>`, `#/city/<slug>`,
@@ -81,7 +81,7 @@ tooling, docs.
   before merging, load its exact commit through jsDelivr:
   `https://cdn.jsdelivr.net/gh/<org>/<repo>@<commit-sha>/cealla-app.js`. Pinning a commit SHA
   avoids jsDelivr's branch cache.
-- **Don't edit the data files in your repo during the rebuild.** Michael keeps publishing
+- **Don't edit the data files in your repo during the rebuild.** The previous maintainer keeps publishing
   content to the old repo until switchover, and you copy the latest data across then. Your
   hidden test page can load your app with live data straight from the old site:
   `https://hiraethian.github.io/cealla/cealla-data.js` and `.../cealla-cities.js`.
@@ -98,9 +98,9 @@ tooling, docs.
   - Ardenfell moved to the unified city view on 2026-11-30. Check its styling and links on the
     live page.
 
-## Step 3 — Switchover (about an hour, together with Michael)
+## Step 3 — Switchover (about an hour, together with the previous maintainer)
 
-1. **Michael stops publishing** from the Forge.
+1. **The previous maintainer stops publishing** from the Forge.
 2. **Copy the latest data.** Take `cealla-data.js` and `cealla-cities.js` from the current
    `main` of `https://github.com/Hiraethian/cealla` into your repo. Merge the pull request, and
    confirm your Pages address serves the new files.
@@ -109,7 +109,7 @@ tooling, docs.
    the browser per website, so nothing carries over from the old address. Set Owner, Repo and
    Branch. Create a new fine-grained token with Resource owner = the org, Only select
    repositories = this repo, and Repository permissions → Contents: Read and write, nothing
-   else. Michael then revokes his old token on GitHub.
+   else. The previous maintainer then revokes their old token on GitHub.
 4. **Swap the addresses in Squarespace.** This needs the Administrator role. Replace
    `https://hiraethian.github.io/cealla/` with your Pages address in:
    - Atlas page → gear → Advanced → Page Header Code Injection (2 stylesheet links)
@@ -121,9 +121,9 @@ tooling, docs.
    (for example `/atlas#/adv/<slug>`), and the browser console. Allow about 10 minutes for the
    GitHub Pages cache.
 6. **Rollback** if needed: paste the old addresses back. The old repo is still serving.
-7. **Michael resumes publishing** from the Forge at your address.
+7. **The previous maintainer resumes publishing** from the Forge at your address.
 
-## Step 4 — After switchover (Michael)
+## Step 4 — After switchover (previous maintainer)
 
 - Leave `Hiraethian/cealla` untouched for about **two weeks**. It's your rollback.
 - Then **archive** it rather than deleting it (Settings → Archive this repository). It becomes
