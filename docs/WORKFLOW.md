@@ -16,9 +16,9 @@ lead's own review on each PR.
 
 - **What changed:** plain language. What is different, and where (repo, live site, Forge).
 - **What this teaches:** the idea behind the change and which part of the system it touches.
-- **How we got here:** a short catch-up, not questions. What prompted the change, what we did,
-  and how the lead helped: what they asked for, decided and tested, quoting their own words where
-  they made a call.
+- **How we got here:** a short, professional catch-up, not questions. What prompted the change,
+  then what each of us contributed: the project lead (what they asked for, decided and tested) and
+  Claude (what it found, built, tested and recommended).
 - **How to test:** numbered steps anyone could follow, and what you should see if it works.
 
 Clear and easy to follow comes before short. Small changes get one teaching line.
@@ -46,8 +46,7 @@ Clear and easy to follow comes before short. Small changes get one teaching line
 8. **Decisions get logged** in [DECISIONS.md](DECISIONS.md), with your own words.
 
 **What stays private:** the conversation in the thread is never copied onto a PR. The only words of
-yours on GitHub are your quoted calls in "How we got here", the review you paste yourself, and the
-quotes in the decision log. Claude session links stay in your own files.
+yours on GitHub are the review you paste yourself and the quotes in the decision log. Claude session links stay in your own files.
 
 ## Squarespace changes
 

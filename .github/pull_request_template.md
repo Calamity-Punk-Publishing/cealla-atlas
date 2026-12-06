@@ -7,8 +7,9 @@
 <!-- The idea behind the change, and which part of the system it touches. -->
 
 ## How we got here
-<!-- A short catch-up, not questions: what prompted this, what we did, and how the lead helped
-     (what they asked for, decided and tested), quoting their own words where they made a call. -->
+<!-- A short, professional catch-up, not questions. One line on what prompted the change, then:
+- **Project lead:** what they asked for, decided and tested.
+- **Claude:** what Claude found, built, tested and recommended. -->
 
 ## How to test
 <!-- Numbered steps anyone could follow, and what you should see if it works.
