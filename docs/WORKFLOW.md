@@ -12,13 +12,13 @@ lead's own review on each PR.
 - **The PR description**, written by Claude from the [template](../.github/pull_request_template.md).
 - **Your review**, your own sign-off on your decisions and checks, posted under your name.
 
-The review itself (decisions and checks) is not in the description. It stays in the thread
-until the lead posts their own sign-off.
-
 ### What a good PR description has
 
 - **What changed:** plain language. What is different, and where (repo, live site, Forge).
 - **What this teaches:** the idea behind the change and which part of the system it touches.
+- **How we got here:** a short catch-up, not questions. What prompted the change, what we did,
+  and how the lead helped: what they asked for, decided and tested, quoting their own words where
+  they made a call.
 - **How to test:** numbered steps anyone could follow, and what you should see if it works.
 
 Clear and easy to follow comes before short. Small changes get one teaching line.
@@ -28,7 +28,7 @@ Clear and easy to follow comes before short. Small changes get one teaching line
 1. **Ask.** Describe what you want in the project thread. Plain language is fine.
 2. **Claude opens the PR** with the sections above filled in.
 3. **Claude posts the review in the thread, in two parts.** Both are drawn from what actually
-   happened, never questions written to get a "yes":
+   happened, never questions written to get a "yes", and they match "How we got here":
    - **Decisions:** what you said when each choice came up during development, quoted word for
      word. If a choice never came up, Claude asks it neutrally, with no recommendation in the
      question.
@@ -46,7 +46,8 @@ Clear and easy to follow comes before short. Small changes get one teaching line
 8. **Decisions get logged** in [DECISIONS.md](DECISIONS.md), with your own words.
 
 **What stays private:** the conversation in the thread is never copied onto a PR. The only words of
-yours on GitHub are the review you paste yourself and the quotes in the decision log. Claude session links stay in your own files.
+yours on GitHub are your quoted calls in "How we got here", the review you paste yourself, and the
+quotes in the decision log. Claude session links stay in your own files.
 
 ## Squarespace changes
 

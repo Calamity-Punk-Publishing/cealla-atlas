@@ -111,15 +111,16 @@ without them.
 
 ## D10. Reviews quote real decisions and checks, not new questions (2026-12-06)
 
-**Decided:** Claude posts each PR's review in the thread, not in the PR description, in two
-parts. **Decisions:** what the lead said when each choice came up during development, quoted word
+**Decided:** each PR description has a short "How we got here" catch-up instead of review
+questions: what prompted it, what we did, and how the lead helped. Claude posts the review in the
+thread in two parts. **Decisions:** what the lead said when each choice came up during development, quoted word
 for word. **Checks:** concrete things the lead tests themselves. A choice that never came up is
 asked neutrally, with no recommendation in the question. The lead's pasted comment is the only
 review on GitHub. Template and [WORKFLOW.md](WORKFLOW.md) updated.
 **Why:** questions written after the fact read as leading and only collect a "yes". Quoting the
 moment a decision was made is the honest record of how the lead was thinking.
 
-> In the lead's words: "We need to work on how questions are acquired for these PR checklists. I ideally want questions I've answered during our development and stuff I can sign off on on testing these feel leaded questions" Then: "don't put the questions for PR in the PR"
+> In the lead's words: "We need to work on how questions are acquired for these PR checklists. I ideally want questions I've answered during our development and stuff I can sign off on on testing these feel leaded questions" Then: "don't put the questions for PR in the PR" Then: "I am not rejecting a review section. I just want a simple catch up on what we did, and how I helped."
 
 ## D11. Pin Leaflet with integrity hashes; map art stays in Squarespace (2026-12-06)
 
