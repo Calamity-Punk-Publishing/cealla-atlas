@@ -10,26 +10,32 @@ lead's own review on each PR.
 ## Two halves of every PR
 
 - **The PR description**, written by Claude from the [template](../.github/pull_request_template.md).
-- **Your review**, your own answers to the review questions, posted under your name.
+- **Your review**, your own sign-off on your decisions and checks, posted under your name.
 
 ### What a good PR description has
 
 - **What changed:** plain language. What is different, and where (repo, live site, Forge).
 - **What this teaches:** the idea behind the change and which part of the system it touches.
-- **Review questions:** 2 or 3, each one understandable on its own by someone who wasn't in the
-  conversation. Each names the file or behaviour it's about and why it matters.
+- **How we got here:** a short, professional account of how we reached the goal, not questions.
+  The goal in one line, then what each of us contributed: the project lead (what they asked for, decided and tested) and
+  Claude (what it found, built, tested and recommended).
 - **How to test:** numbered steps anyone could follow, and what you should see if it works.
 
-Clear and easy to follow comes before short. Small changes get one teaching line and one question.
+Clear and easy to follow comes before short. Small changes get one teaching line.
 
 ## The loop
 
 1. **Ask.** Describe what you want in the project thread. Plain language is fine.
-2. **Claude opens the PR** with the four sections above filled in.
-3. **Claude posts the review questions** in the thread.
-4. **You answer in your own words:** your goal, each question, what you saw when you tested, and
-   your decision (Approved or Changes requested). Ask anything along the way.
-5. **Claude fixes anything you asked for,** then puts your answers, unedited, in a box ready to
+2. **Claude opens the PR** with the sections above filled in.
+3. **Claude posts the review in the thread, in two parts.** Both are drawn from what actually
+   happened, never questions written to get a "yes", and they match "How we got here":
+   - **Decisions:** what you said when each choice came up during development, quoted word for
+     word. If a choice never came up, Claude asks it neutrally, with no recommendation in the
+     question.
+   - **Checks:** concrete things you test yourself, and what you should see.
+4. **You confirm or correct them in your own words,** run your checks, and give your decision
+   (Approved or Changes requested). Ask anything along the way.
+5. **Claude fixes anything you asked for,** then puts your words, unedited, in a box ready to
    paste, with the **Files changed** link.
 6. **You post it on GitHub:** **Review changes** (top right) → **Comment** → paste →
    **Submit review**. It's now on the record under your name.
@@ -40,7 +46,7 @@ Clear and easy to follow comes before short. Small changes get one teaching line
 8. **Decisions get logged** in [DECISIONS.md](DECISIONS.md), with your own words.
 
 **What stays private:** the conversation in the thread is never copied onto a PR. The only words of
-yours on GitHub are the ones you paste yourself. Claude session links stay in your own files.
+yours on GitHub are the review you paste yourself and the quotes in the decision log. Claude session links stay in your own files.
 
 ## Squarespace changes
 
