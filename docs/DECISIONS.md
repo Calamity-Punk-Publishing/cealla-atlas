@@ -96,3 +96,15 @@ list. A team means adding a publisher is one click, no ruleset edit.
 Bypass: the **Forge publishers** team (the lead and Michael), always allowed.
 
 > In the lead's words: the "bullet 2" request quoted under D7. Asked about approvals: "What is the value of typing approved?"
+
+## D9. Drop `linkBase` and `mapPage` from the data format (2026-12-06)
+
+**Decided:** the Forge stops writing `linkBase` and `mapPage` into `cealla-data.js`, and the app
+stops reading them (PR #9).
+**Options:** keep writing them unused so the format never changes; hide them in the Forge only.
+**Why:** the Atlas builds every link itself, so both values did nothing and only misled writers
+(the Forge's default still pointed at the old `/testhex` test page). Data files that still carry
+them load fine. The first Forge publish after the merge is the migration: it rewrites the file
+without them.
+
+> In the lead's words: "Lets clean this up as much as we can. Make sure it continues to work smoothly, and that as of tomorrow when production starts again the tool, and it's connectivity to the repo is un interrupted."
