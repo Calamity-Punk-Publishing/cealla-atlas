@@ -34,7 +34,7 @@ tooling, docs.
    `window.CEALLA_DATA = { linkBase, mapPage, adversaries: [...], entries: [...] }`, and
    `cealla-cities.js` adds `window.CEALLA_DATA.cities`. The previous maintainer writes all game content in
    the Forge (`ceallaforge.html`). If you change the format, change the Forge in the same
-   pull request and migrate the existing data, so his publishing keeps working.
+   pull request and migrate the existing data, so their publishing keeps working.
 2. **Slugs and links.** `#/map/20.13`, `#/env/<slug>`, `#/adv/<slug>`, `#/city/<slug>`,
    `#/city/<slug>/<locale>`, and `?view=env/<slug>` for redirects. People share these, and
    Squarespace redirects rely on `?view=`.
